@@ -1200,6 +1200,7 @@
               <h3>${html(event.theme)}</h3>
               <p class="admin-event-details">${html(event.date ? shortDate(`${event.date}T00:00:00`) : 'Date to be confirmed')}${event.time ? ` &middot; ${html(event.time)}` : ''}<br>${html(event.location || 'Location to be confirmed')}</p>
               <div class="admin-event-registration"><span>Registration <strong>${html(event.registrationStatus)}</strong></span><span>${db.registrations.filter((reg) => reg.eventId === event.id).length} registered</span></div>
+              ${event.status === 'upcoming' ? `<div class="row-actions"><button class="small-button" data-toggle-registration="${html(event.id)}" type="button" aria-label="${registrationIsOpen(event) ? 'Disable' : 'Enable'} registrations for ${html(event.number)}">${registrationIsOpen(event) ? 'Disable registrations' : 'Enable registrations'}</button></div>` : ''}
               <div class="row-actions"><button class="small-button" data-edit-event="${html(event.id)}" type="button">Edit event</button><a class="small-button" href="${registrationUrl(event)}" target="_blank" rel="noreferrer">Registration page</a><button class="small-button admin-delete" data-delete-event="${html(event.id)}" type="button" aria-label="Delete ${html(event.number)}">Delete</button></div>
             </article>
           `).join('') || '<div class="admin-empty"><h3>Your first gathering starts here</h3><p>Create an event using the form. It will appear here, ready to manage.</p></div>'}
@@ -1921,6 +1922,32 @@
       button.addEventListener('click', async () => {
         await api('/api/admin/events', { method: 'DELETE', body: JSON.stringify({ id: button.dataset.deleteEvent }) });
         await render();
+      });
+    });
+
+    document.querySelectorAll('[data-toggle-registration]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const event = db.events.find((item) => item.id === button.dataset.toggleRegistration);
+        if (!event || event.status !== 'upcoming') return;
+        const card = button.closest('.admin-event-card');
+        card.querySelector('[data-registration-error]')?.remove();
+        const originalLabel = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Saving…';
+        try {
+          await api('/api/admin/events', { method: 'PUT', body: JSON.stringify({
+            id: event.id, registrationStatus: registrationIsOpen(event) ? 'Closed' : 'Open',
+          }) });
+          await render();
+        } catch (error) {
+          button.disabled = false;
+          button.textContent = originalLabel;
+          const message = document.createElement('p');
+          message.dataset.registrationError = '';
+          message.setAttribute('role', 'alert');
+          message.textContent = error.message || 'Could not update registrations. Please try again.';
+          card.append(message);
+        }
       });
     });
 

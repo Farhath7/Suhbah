@@ -1,4 +1,4 @@
-// Read-only admin preview with synthetic attendees and no database connection.
+// Synthetic admin preview with no database connection. Optional controls only change memory.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -18,17 +18,28 @@ const registrations = [
   email: `preview-${index}@example.test`, phone: '0000000000', age: '25',
   createdAt: '2026-12-01T12:00:00Z',
 }));
-function createPreviewServer() {
-  return http.createServer((req, res) => {
+function createPreviewServer({ registrationControls = false } = {}) {
+  const previewEvents = structuredClone(events);
+  return http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
     res.setHeader('Cache-Control', 'no-store');
-    if (req.method !== 'GET') { res.writeHead(405); return res.end(); }
-    if (pathname === '/api/admin') {
+    if (registrationControls && pathname === '/api/admin/events' && req.method === 'PUT') {
+      let input = '';
+      for await (const chunk of req) input += chunk;
+      const update = JSON.parse(input);
+      const event = previewEvents.find((item) => item.id === update.id);
+      if (!event || !['Open', 'Closed'].includes(update.registrationStatus)) { res.writeHead(400); return res.end(); }
+      event.registrationStatus = update.registrationStatus;
       res.setHeader('Content-Type', 'application/json');
-      return res.end(JSON.stringify({ events, registrations, testimonials: [], communityStats: {}, socialLinks: {} }));
+      return res.end(JSON.stringify({ events: previewEvents }));
     }
-    const file = pathname === '/admin' ? 'admin/index.html' : pathname.slice(1);
-    if (!['admin/index.html', 'suhbah.js', 'suhbah.css', 'assets/suhbah-logo-display.webp', 'assets/suhbah-symbol-favicon.png'].includes(file)) {
+    if (req.method !== 'GET') { res.writeHead(405); return res.end(); }
+    if (pathname === '/api/admin' || (registrationControls && pathname === '/api/public')) {
+      res.setHeader('Content-Type', 'application/json');
+      return res.end(JSON.stringify({ events: previewEvents, registrations, testimonials: [], communityStats: {}, socialLinks: {} }));
+    }
+    const file = pathname === '/admin' ? 'admin/index.html' : registrationControls && (pathname === '/' || pathname.startsWith('/register/')) ? 'index.html' : pathname.slice(1);
+    if (!['admin/index.html', 'index.html', 'suhbah.js', 'suhbah.css', 'quran-library.js', 'assets/suhbah-logo-display.webp', 'assets/suhbah-symbol-favicon.png'].includes(file)) {
       res.writeHead(404); return res.end();
     }
     res.setHeader('Content-Type', ({ '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp' })[path.extname(file)]);
@@ -36,4 +47,8 @@ function createPreviewServer() {
   });
 }
 module.exports = { createPreviewServer };
-if (require.main === module) createPreviewServer().listen(4181, '127.0.0.1', () => console.log('Registration filters preview: http://127.0.0.1:4181/admin'));
+if (require.main === module) {
+  const registrationControls = process.argv.includes('--registration-controls');
+  const port = registrationControls ? 4182 : 4181;
+  createPreviewServer({ registrationControls }).listen(port, '127.0.0.1', () => console.log(`Registration preview: http://127.0.0.1:${port}/admin`));
+}

@@ -7,6 +7,7 @@ const net = require('net');
 const { spawn } = require('child_process');
 
 test('public navigation hides admin and dashboard access requires an admin session', async ({ page, request, browserName }) => {
+  test.setTimeout(60000);
   const root = path.resolve(__dirname, '..');
   const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'suhbah-admin-test-'));
   let server;
@@ -91,6 +92,46 @@ test('public navigation hides admin and dashboard access requires an admin sessi
     await expect(page.locator('[name="communityGroupLink"]')).toHaveValue(communityGroupLink);
     await page.getByRole('button', { name: 'Cancel editing', exact: true }).click();
     await expect(page.locator('[name="theme"]')).toHaveValue('');
+    // The quick control uses the same persisted status as the form and API gate.
+    const publicRegistration = await page.context().newPage();
+    await publicRegistration.goto(`${base}/register/test-event`);
+    await expect(publicRegistration.locator('#registrationForm')).toBeVisible();
+    const disableRegistrations = () => page.getByRole('button', { name: 'Disable registrations for Suhbah 03', exact: true });
+    const enableRegistrations = () => page.getByRole('button', { name: 'Enable registrations for Suhbah 03', exact: true });
+    await page.route('**/api/admin/events', (route) => route.fulfill({ status: 500, json: { error: 'Please retry registration update.' } }), { times: 1 });
+    await disableRegistrations().click();
+    await expect(page.getByRole('alert')).toHaveText('Please retry registration update.');
+    await expect(disableRegistrations()).toBeEnabled();
+    await disableRegistrations().click();
+    await expect(enableRegistrations()).toBeVisible();
+    const savedEvent = () => JSON.parse(fs.readFileSync(path.join(temporaryRoot, 'data', 'suhbah-db.json'), 'utf8')).events.find((event) => event.id === 'test-event');
+    expect(savedEvent()).toMatchObject({ registrationStatus: 'Closed', theme: 'Finding Your Way Back - updated', communityGroupLink });
+    // A response from a form opened before closure must also be rejected.
+    const blockedSubmission = await request.post(`${base}/api/registrations`, { data: {
+      eventId: 'test-event', name: 'Blocked preview', email: 'blocked@example.test', phone: '0000000000',
+      age: '25', gender: 'Female', profile: 'Student', attendedBefore: 'No', receivedQuran: 'Not applicable', source: 'Friend',
+    } });
+    expect(blockedSubmission.status()).toBe(409);
+    expect(JSON.parse(fs.readFileSync(path.join(temporaryRoot, 'data', 'suhbah-db.json'), 'utf8')).registrations).toHaveLength(0);
+    await page.reload();
+    await expect(enableRegistrations()).toBeVisible();
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.locator('.admin-event-card').first().screenshot({ path: test.info().outputPath(`registration-disabled-admin-${width}.png`) });
+      await publicRegistration.setViewportSize({ width, height: 1000 });
+      await publicRegistration.reload();
+      await expect(publicRegistration.locator('#registrationForm')).toHaveCount(0);
+      await expect(publicRegistration.locator('.registration-closed-panel')).toContainText('Registrations closed');
+      await publicRegistration.screenshot({ path: test.info().outputPath(`registration-closed-${width}.png`), fullPage: true });
+    }
+    await enableRegistrations().click();
+    await expect(disableRegistrations()).toBeVisible();
+    expect(savedEvent().registrationStatus).toBe('Open');
+    await publicRegistration.reload();
+    await expect(publicRegistration.locator('#registrationForm')).toBeVisible();
+    await publicRegistration.close();
+    await expect(page.locator('[data-toggle-registration="past-event"]')).toHaveCount(0);
+    await page.locator('.admin-event-card').first().screenshot({ path: test.info().outputPath('registration-enabled-admin.png') });
     await page.locator('[data-tab="support"]').click();
     const qrImage = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
     expect((await page.request.put(`${base}/api/admin/orphanage-donation`, { data: { qrImage, recipient: '' } })).status()).toBe(400);
