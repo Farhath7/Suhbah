@@ -10,6 +10,10 @@
   let countdownTimer;
   let pastSliderController;
   let registrationEventId = '';
+  let registrationFilters = {};
+  const registrationFilterFields = [
+    ['attendedBefore', 'Attended before'], ['receivedQuran', 'Quran received'],
+  ];
   let renderedPath = window.location.pathname;
   // Recipient and UPI ID decoded from the supplied Suhbah QR code.
   const suhbahContribution = { qrImage: '/assets/suhbah-contribution-qr.png', upiId: 'farhathcr7@oksbi', recipient: 'Farhath', note: 'Suhbah' };
@@ -1209,17 +1213,25 @@
   function registrationsAdmin() {
     const registrations = filteredRegistrations();
     const selectedEvent = db.events.find((event) => event.id === registrationEventId);
-    const canDeleteAll = registrationEventId && registrations.length && (!selectedEvent || selectedEvent.status === 'past');
+    const eventRegistrations = registrationsForSelectedEvent();
+    const canDeleteAll = registrationEventId && eventRegistrations.length && (!selectedEvent || selectedEvent.status === 'past');
     const eventIds = [...new Set([...db.events.map((event) => event.id), ...db.registrations.map((reg) => reg.eventId)])];
     return `
       <div class="table-panel admin-card">
-        <div class="admin-top"><div><h2>Registrations</h2><p class="muted">${registrations.length} people registered${registrationEventId ? ' for this Suhbah' : ' across all Suhbahs'}.</p></div><div class="registration-actions"><button class="button secondary" id="exportCsv" type="button">Export CSV (Excel)</button><button class="button secondary admin-delete" id="deleteEventRegistrations" type="button" ${canDeleteAll ? '' : 'disabled'}>Delete all registrations</button></div></div>
+        <div class="admin-top"><div><h2>Registrations</h2><p class="muted" role="status">Showing ${registrations.length} of ${eventRegistrations.length} registrations${registrationEventId ? ' for this Suhbah' : ' across all Suhbahs'}.</p></div><div class="registration-actions"><button class="button secondary" id="exportCsv" type="button">Export CSV (Excel)</button><button class="button secondary admin-delete" id="deleteEventRegistrations" type="button" ${canDeleteAll ? '' : 'disabled'}>Delete all registrations</button></div></div>
+        <form id="registrationFilters" class="registration-filters" aria-label="Filter registrations">
         <label class="field registration-filter"><span>Filter by Suhbah</span><select id="registrationEventFilter"><option value="">All Suhbahs</option>${eventIds.map((id) => {
           const event = db.events.find((item) => item.id === id);
           const reg = db.registrations.find((item) => item.eventId === id);
           const count = db.registrations.filter((item) => item.eventId === id).length;
           return `<option value="${html(id)}" ${registrationEventId === id ? 'selected' : ''}>${html(event ? `${event.number}: ${event.theme}` : `${registrationEventLabel(reg)} (archived)`)} (${count})</option>`;
         }).join('')}</select></label>
+        ${registrationFilterFields.map(([key, label]) => {
+          const values = ['Yes', 'No', 'Not provided'];
+          return `<label class="field"><span>${label}</span><select name="${key}"><option value="">All</option>${values.map((value) => `<option value="${html(value)}" ${registrationFilters[key] === value ? 'selected' : ''}>${html(value)}</option>`).join('')}</select></label>`;
+        }).join('')}
+        <div class="registration-actions"><button class="small-button" type="button" id="clearRegistrationFilters">Clear filters</button></div>
+        </form>
         <p class="muted">To delete a completed Suhbah’s registrations, select it above and export a copy first. The Suhbah must be marked as past.</p>
         <p class="admin-table-hint" id="registrationScrollHint">Scroll sideways to see all registration details and actions.</p>
         <div class="table-wrap" role="region" aria-label="Registration details" aria-describedby="registrationScrollHint" tabindex="0">
@@ -1235,6 +1247,15 @@
   }
 
   function filteredRegistrations() {
+    return registrationsForSelectedEvent().filter((reg) =>
+      registrationFilterFields.every(([key]) => !registrationFilters[key] || registrationFilterValue(reg, key) === registrationFilters[key]));
+  }
+
+  function registrationFilterValue(reg, key) {
+    return reg[key] || 'Not provided';
+  }
+
+  function registrationsForSelectedEvent() {
     return db.registrations.filter((reg) => !registrationEventId || reg.eventId === registrationEventId);
   }
 
@@ -1992,16 +2013,28 @@
       });
     });
 
-    document.getElementById('exportCsv')?.addEventListener('click', exportCsv);
+    document.getElementById('exportCsv')?.addEventListener('click', () => exportCsv());
     document.getElementById('deleteEventRegistrations')?.addEventListener('click', showDeleteRegistrationsDialog);
-    document.getElementById('registrationEventFilter')?.addEventListener('change', async (event) => {
-      registrationEventId = event.target.value;
+    const filtersForm = document.getElementById('registrationFilters');
+    const applyRegistrationFilters = async () => {
+      registrationFilters = Object.fromEntries(new FormData(filtersForm));
+      registrationEventId = document.getElementById('registrationEventFilter').value;
+      await render();
+    };
+    filtersForm?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      applyRegistrationFilters();
+    });
+    filtersForm?.querySelectorAll('select').forEach((select) => select.addEventListener('change', applyRegistrationFilters));
+    document.getElementById('clearRegistrationFilters')?.addEventListener('click', async () => {
+      registrationFilters = {};
+      registrationEventId = '';
       await render();
     });
   }
 
   function showDeleteRegistrationsDialog() {
-    const registrations = filteredRegistrations();
+    const registrations = registrationsForSelectedEvent();
     const eventId = registrationEventId;
     if (!eventId || !registrations.length) return;
     const label = registrationEventLabel(registrations[0]);
@@ -2022,7 +2055,7 @@
     const checkbox = dialog.querySelector('[data-export-confirmed]');
     const cancel = dialog.querySelector('[data-cancel-delete]');
     let deleting = false;
-    dialog.querySelector('[data-export-registrations]').addEventListener('click', exportCsv);
+    dialog.querySelector('[data-export-registrations]').addEventListener('click', () => exportCsv(registrations));
     checkbox.addEventListener('change', () => { confirm.disabled = !checkbox.checked; });
     cancel.addEventListener('click', () => dialog.close());
     dialog.addEventListener('cancel', (event) => { if (deleting) event.preventDefault(); });
@@ -2063,7 +2096,7 @@
     });
   }
 
-  function exportCsv() {
+  function exportCsv(registrations = filteredRegistrations()) {
     const rows = [
       [
         'Name',
@@ -2078,7 +2111,7 @@
         'Registration type',
         'Registration date',
       ],
-      ...filteredRegistrations().map((reg) => {
+      ...registrations.map((reg) => {
         return [
           reg.name,
           reg.email,

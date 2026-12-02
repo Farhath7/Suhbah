@@ -2391,6 +2391,10 @@ body.modal-open {
 .registration-back { margin-bottom: 24px; color: var(--blue); font-weight: 700; }
 .registration-event-title { margin-top: 16px; font-size: clamp(1.45rem, 2.5vw, 2rem); }
 .registration-filter { max-width: 520px; margin-bottom: 24px; }
+.registration-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 16px; margin-bottom: 24px; }
+.registration-filters .field { min-width: 0; margin: 0; max-width: none; }
+.registration-filters .registration-actions { grid-column: 1 / -1; }
+.admin-layout #clearRegistrationFilters { flex: 0 0 auto; width: auto; min-height: 30px; padding: 4px 10px; font-size: .75rem; }
 
 #registrationMount {
   display: flex;
