@@ -1225,7 +1225,7 @@
           return `<option value="${html(id)}" ${registrationEventId === id ? 'selected' : ''}>${html(event ? `${event.number}: ${event.theme}` : `${registrationEventLabel(reg)} (archived)`)} (${count})</option>`;
         }).join('')}</select></label>
         ${registrationFilterFields.map(([key, label]) => {
-          const values = key === 'receivedQuran' ? ['Yes', 'No'] : ['Yes', 'No', 'Not provided'];
+          const values = ['Yes', 'No'];
           return `<label class="field"><span>${label}</span><select name="${key}"><option value="">All</option>${values.map((value) => `<option value="${html(value)}" ${registrationFilters[key] === value ? 'selected' : ''}>${html(value)}</option>`).join('')}</select></label>`;
         }).join('')}
         <div class="registration-actions"><button class="small-button" type="button" id="clearRegistrationFilters">Clear filters</button></div>

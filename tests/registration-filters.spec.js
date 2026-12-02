@@ -13,6 +13,7 @@ test('attendance and Quran filters combine, export matching rows, and preserve f
     const rows = page.locator('tbody tr');
     await expect(rows).toHaveCount(5);
     await expect(quran().locator('option')).toHaveText(['All', 'Yes', 'No']);
+    await expect(attendance().locator('option')).toHaveText(['All', 'Yes', 'No']);
     await attendance().selectOption('Yes');
     await expect(rows).toHaveCount(3);
     await quran().selectOption('No');
@@ -46,10 +47,7 @@ test('attendance and Quran filters combine, export matching rows, and preserve f
     await expect(attendance()).toHaveValue('');
     await expect(quran()).toHaveValue('');
     await expect(page.locator('#registrationEventFilter')).toHaveValue('');
-    await attendance().selectOption('Not provided');
-    await expect(rows).toContainText('Zain Preview');
-    await page.locator('#clearRegistrationFilters').click();
-    await expect(rows).toHaveCount(5);
+    await expect(rows).toContainText(['Amina Preview', 'Bilal Preview', 'Maryam Preview', 'Yusuf Preview', 'Zain Preview']);
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 1000 });
       for (const select of [attendance(), quran(), page.locator('#registrationEventFilter')]) {
