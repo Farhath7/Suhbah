@@ -1234,9 +1234,9 @@
         <p class="admin-table-hint" id="registrationScrollHint">Scroll sideways to see all registration details and actions.</p>
         <div class="table-wrap" role="region" aria-label="Registration details" aria-describedby="registrationScrollHint" tabindex="0">
           <table>
-            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Age</th><th>Gender</th><th>Profile</th><th>Attended before</th><th>Quran received</th><th>Suhbah</th><th>Registration type</th><th>Registration date</th><th>Actions</th></tr></thead>
+            <thead><tr><th>S.No</th><th>Name</th><th>Email</th><th>Phone</th><th>Age</th><th>Gender</th><th>Profile</th><th>Attended before</th><th>Quran received</th><th>Suhbah</th><th>Registration date</th><th>Actions</th></tr></thead>
             <tbody>
-              ${registrations.map((reg) => `<tr><td>${html(reg.name)}</td><td>${html(reg.email)}</td><td>${html(reg.phone)}</td><td>${html(reg.age)}</td><td>${html(reg.gender || '')}</td><td>${html(reg.profile || '')}</td><td>${html(reg.attendedBefore || '')}</td><td>${html(reg.receivedQuran || '')}</td><td>${html(registrationEventLabel(reg))}</td><td>${html(reg.registrationStatus === 'Waitlist' ? 'Waitlist' : 'Reserved')}</td><td>${html(shortDate(reg.createdAt))}</td><td><button class="small-button admin-delete" type="button" data-delete-registration="${html(reg.id)}" aria-label="Delete registration for ${html(reg.name)}">Delete</button></td></tr>`).join('') || '<tr><td colspan="12">No registrations for this selection.</td></tr>'}
+              ${registrations.map((reg, index) => `<tr><td>${index + 1}</td><td>${html(reg.name)}</td><td>${html(reg.email)}</td><td>${html(reg.phone)}</td><td>${html(reg.age)}</td><td>${html(reg.gender || '')}</td><td>${html(reg.profile || '')}</td><td>${html(reg.attendedBefore || '')}</td><td>${html(reg.receivedQuran || '')}</td><td>${html(registrationEventLabel(reg))}</td><td>${html(shortDate(reg.createdAt))}</td><td><button class="small-button admin-delete" type="button" data-delete-registration="${html(reg.id)}" aria-label="Delete registration for ${html(reg.name)}">Delete</button></td></tr>`).join('') || '<tr><td colspan="12">No registrations for this selection.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -2098,6 +2098,7 @@
   function exportCsv(registrations = filteredRegistrations()) {
     const rows = [
       [
+        'S.No',
         'Name',
         'Email',
         'Phone',
@@ -2107,11 +2108,11 @@
         'Attended before',
         'Quran received',
         'Event',
-        'Registration type',
         'Registration date',
       ],
-      ...registrations.map((reg) => {
+      ...registrations.map((reg, index) => {
         return [
+          index + 1,
           reg.name,
           reg.email,
           reg.phone,
@@ -2121,7 +2122,6 @@
           reg.attendedBefore || '',
           reg.receivedQuran || '',
           registrationEventLabel(reg),
-          reg.registrationStatus === 'Waitlist' ? 'Waitlist' : 'Reserved',
           shortDate(reg.createdAt),
         ];
       }),
