@@ -12,6 +12,7 @@ test('attendance and Quran filters combine, export matching rows, and preserve f
     const quran = () => page.getByRole('combobox', { name: 'Quran received', exact: true });
     const rows = page.locator('tbody tr');
     await expect(rows).toHaveCount(5);
+    await expect(quran().locator('option')).toHaveText(['All', 'Yes', 'No']);
     await attendance().selectOption('Yes');
     await expect(rows).toHaveCount(3);
     await quran().selectOption('No');
@@ -35,9 +36,10 @@ test('attendance and Quran filters combine, export matching rows, and preserve f
     for (const name of ['Amina', 'Bilal', 'Maryam']) expect(backup).toContain(`${name} Preview`);
     expect(backup).not.toContain('Yusuf Preview');
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
-    await quran().selectOption('Not provided');
-    await expect(rows).toContainText('No registrations for this selection.');
+    await quran().selectOption('Yes');
     await attendance().selectOption('No');
+    await expect(rows).toContainText('No registrations for this selection.');
+    await quran().selectOption('');
     await expect(rows).toContainText('Maryam Preview');
     await page.locator('#clearRegistrationFilters').click();
     await expect(rows).toHaveCount(5);

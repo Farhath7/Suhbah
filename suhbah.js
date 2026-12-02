@@ -938,10 +938,8 @@
           <label class="field full-width" id="receivedQuranField" hidden>
             <span>Did you receive a Quran?</span>
             <select name="receivedQuran">
-              <option value="">Select one</option>
               <option>Yes</option>
               <option>No</option>
-              <option selected>Not applicable</option>
             </select>
           </label>
           <label class="field full-width">
@@ -1227,7 +1225,7 @@
           return `<option value="${html(id)}" ${registrationEventId === id ? 'selected' : ''}>${html(event ? `${event.number}: ${event.theme}` : `${registrationEventLabel(reg)} (archived)`)} (${count})</option>`;
         }).join('')}</select></label>
         ${registrationFilterFields.map(([key, label]) => {
-          const values = ['Yes', 'No', 'Not provided'];
+          const values = key === 'receivedQuran' ? ['Yes', 'No'] : ['Yes', 'No', 'Not provided'];
           return `<label class="field"><span>${label}</span><select name="${key}"><option value="">All</option>${values.map((value) => `<option value="${html(value)}" ${registrationFilters[key] === value ? 'selected' : ''}>${html(value)}</option>`).join('')}</select></label>`;
         }).join('')}
         <div class="registration-actions"><button class="small-button" type="button" id="clearRegistrationFilters">Clear filters</button></div>
@@ -1794,13 +1792,14 @@
       const question = registrationFormElement.elements.receivedQuran;
       document.getElementById('receivedQuranField').hidden = !attended;
       question.required = attended;
-      question.value = attended ? '' : 'Not applicable';
+      question.value = '';
     });
 
     registrationFormElement?.addEventListener('submit', async (event) => {
       event.preventDefault();
       const form = event.target;
       const data = formData(form);
+      if (data.attendedBefore === 'No') data.receivedQuran = 'Not applicable';
       const button = form.querySelector('button[type="submit"]');
       const originalLabel = button.textContent;
       button.disabled = true;

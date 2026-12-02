@@ -181,7 +181,7 @@ test('public navigation hides admin and dashboard access requires an admin sessi
     await expect(page.locator('#loginForm')).toBeVisible();
     expect((await page.request.get(`${base}/api/admin`)).status()).toBe(401);
     await page.goto(`${base}/register/test-event`);
-    await expect(page.locator('#registrationForm')).toContainText("After registration, you will be taken to the WhatsApp group for this month's Suhbah gathering.");
+    await expect(page.locator('#registrationForm')).toContainText("Next: an optional contribution to Suhbah. You can skip it. Then join this month's WhatsApp group.");
     await expect(page.locator('#registrationForm .community-group-link')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     for (const [name, value] of Object.entries({ name: 'Test Attendee', email: 'attendee@example.test', phone: '9876543210', age: '23' })) {
@@ -192,10 +192,11 @@ test('public navigation hides admin and dashboard access requires an admin sessi
     await expect(page.locator('#receivedQuranField')).toBeVisible();
     await expect(page.locator('[name="receivedQuran"]')).toHaveAttribute('required', '');
     await expect(page.locator('[name="receivedQuran"]')).toHaveValue('');
+    await expect(page.locator('[name="receivedQuran"] option')).toHaveText(['Yes', 'No']);
     await page.locator('[name="receivedQuran"]').selectOption('Yes');
     await page.locator('[name="attendedBefore"][value="No"]').check();
     await expect(page.locator('#receivedQuranField')).toBeHidden();
-    await expect(page.locator('[name="receivedQuran"]')).toHaveValue('Not applicable');
+    await expect(page.locator('[name="receivedQuran"]')).toHaveValue('');
     await expect(page.locator('[name="receivedQuran"]')).not.toHaveAttribute('required');
     for (const [name, value] of Object.entries({ gender: 'Female', profile: 'Student', source: 'WhatsApp' })) {
       await page.locator(`#registrationForm [name="${name}"]`).selectOption(value);
@@ -205,13 +206,13 @@ test('public navigation hides admin and dashboard access requires an admin sessi
     await expect(page.locator('#registrationForm [role="alert"]')).toHaveText('Please try again.');
     await expect(page).toHaveURL(`${base}/register/test-event`);
     await page.unroute('**/api/registrations');
-    // Keep the browser local while verifying the exact external invite destination.
-    await page.route(communityGroupLink, (route) => route.fulfill({ contentType: 'text/html', body: '<h1>WhatsApp group invite</h1>' }));
     await page.getByRole('button', { name: 'Reserve My Spot', exact: true }).click();
-    await expect(page).toHaveURL(communityGroupLink);
+    await expect(page.locator('.contribution-panel')).toBeVisible();
+    await page.getByRole('button', { name: 'Skip for now', exact: true }).click();
+    await expect(page.getByRole('link', { name: "Join this month's Suhbah WhatsApp group" })).toHaveAttribute('href', communityGroupLink);
     const savedDb = JSON.parse(fs.readFileSync(path.join(temporaryRoot, 'data', 'suhbah-db.json'), 'utf8'));
     expect(savedDb.registrations).toHaveLength(1);
-    expect(savedDb.registrations[0]).toMatchObject({ eventId: 'test-event', email: 'attendee@example.test' });
+    expect(savedDb.registrations[0]).toMatchObject({ eventId: 'test-event', email: 'attendee@example.test', receivedQuran: 'Not applicable' });
     expect(savedDb.registrations[0].confirmationEmailStatus).toBe('not_configured');
     const registrationId = savedDb.registrations[0].id;
     expect((await request.delete(`${base}/api/admin/registrations`, { data: { id: registrationId } })).status()).toBe(401);

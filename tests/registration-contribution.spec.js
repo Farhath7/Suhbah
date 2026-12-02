@@ -19,6 +19,33 @@ async function register(page) {
   await page.locator('[name="source"]').selectOption('Friend');
   await page.getByRole('button', { name: 'Reserve My Spot' }).click();
 }
+test('Quran question offers only Yes and No and submits the selected answer', async ({ page }, testInfo) => {
+  for (const answer of ['Yes', 'No']) {
+    await page.goto(`${base}/register/preview`);
+    await page.locator('[name="attendedBefore"][value="Yes"]').check();
+    const question = page.locator('[name="receivedQuran"]');
+    await expect(question.locator('option')).toHaveText(['Yes', 'No']);
+    await expect(question).toHaveValue('');
+    await expect(question).toHaveAttribute('required', '');
+    await question.selectOption(answer);
+    for (const [name, value] of Object.entries({ name: 'Preview attendee', email: 'preview@example.test', phone: '9000000000', age: '25' })) {
+      await page.locator(`[name="${name}"]`).fill(value);
+    }
+    for (const [name, value] of Object.entries({ gender: 'Female', profile: 'Student', source: 'Friend' })) {
+      await page.locator(`[name="${name}"]`).selectOption(value);
+    }
+    if (answer === 'No') {
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page.screenshot({ path: testInfo.outputPath(`quran-question-${width}.png`), fullPage: true });
+      }
+    }
+    const requestPromise = page.waitForRequest((req) => req.url().endsWith('/api/registrations') && req.method() === 'POST');
+    await page.getByRole('button', { name: 'Reserve My Spot' }).click();
+    expect((await requestPromise).postDataJSON().receivedQuran).toBe(answer);
+    await expect(page.locator('.contribution-panel')).toBeVisible();
+  }
+});
 for (const width of [390, 1440]) test(`registration offers a skippable contribution at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });
   const errors = [];
