@@ -3489,6 +3489,13 @@ td {
   border-color: var(--blue);
 }
 
+.admin-layout .small-button.registration-enable { color: #166534; background: #ecfdf3; border-color: #86cda1; }
+.admin-layout .small-button.registration-enable:hover { background: #dcfce7; border-color: #15803d; }
+.admin-layout .small-button.registration-disable { color: #991b1b; background: #fff1f2; border-color: #f0a5ac; }
+.admin-layout .small-button.registration-disable:hover { background: #ffe4e6; border-color: #b91c1c; }
+.admin-layout [data-toggle-registration]:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.admin-layout [data-toggle-registration]:disabled { opacity: .6; cursor: wait; }
+
 .admin-shell {
   gap: 26px;
   padding: 38px 0 64px;
