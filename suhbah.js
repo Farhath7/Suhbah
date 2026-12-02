@@ -1170,9 +1170,10 @@
   function eventsAdmin() {
     const active = editing.events ? db.events.find((event) => event.id === editing.events) : null;
     return `
-      <div class="admin-grid">
+      <div class="admin-grid admin-events-grid">
+        <details class="admin-event-editor" id="eventEditor" ${active ? 'open' : ''}>
+        <summary><span><strong>${active ? 'Edit event' : 'Create an event'}</strong><small>${active ? 'Update the details your community sees.' : 'Add a gathering when you’re ready.'}</small></span></summary>
         <form class="form-panel" id="eventForm">
-          <div class="admin-panel-heading"><span class="admin-overline">${active ? 'EVENT DETAILS' : 'PLAN A GATHERING'}</span><h2>${active ? 'Edit event' : 'Create an event'}</h2><p class="muted">${active ? 'Update the details your community sees.' : 'Set the details, then open registration for your community.'}</p></div>
           <input type="hidden" name="id" value="${html(active?.id || '')}" />
           <div class="form-grid">
             ${adminInput('Event number', 'number', active?.number)}
@@ -1192,6 +1193,7 @@
             <div class="admin-form-actions"><button class="button primary" type="submit">${active ? 'Save changes' : 'Create event'}</button>${active ? '<button class="button secondary" type="button" id="cancelEventEdit">Cancel editing</button>' : ''}</div>
           </div>
         </form>
+        </details>
         <div class="admin-cards">
           <div class="admin-list-heading"><div><span class="admin-overline">YOUR GATHERINGS</span><h2>Event library</h2></div><span class="admin-count">${db.events.length} events</span></div>
           ${db.events.map((event) => `

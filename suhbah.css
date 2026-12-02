@@ -3587,6 +3587,17 @@ td {
   gap: 24px;
 }
 
+.admin-layout .admin-events-grid { grid-template-columns: minmax(0, 1fr); }
+.admin-event-editor { min-width: 0; border: 1px solid #e2e7ed; border-radius: 12px; background: #fff; }
+.admin-event-editor > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; list-style: none; cursor: pointer; color: var(--navy); }
+.admin-event-editor > summary::-webkit-details-marker { display: none; }
+.admin-event-editor > summary strong { display: block; font-size: 1rem; font-weight: 650; }
+.admin-event-editor > summary small { display: block; margin-top: 4px; color: var(--blue); font-size: .8rem; }
+.admin-event-editor > summary::after { content: '+'; flex-shrink: 0; font-size: 1.5rem; line-height: 1; }
+.admin-event-editor[open] > summary::after { content: '−'; }
+.admin-event-editor > summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 12px; }
+.admin-layout .admin-event-editor .form-panel { margin: 0; border: 0; border-top: 1px solid #edf0f3; border-radius: 0 0 12px 12px; box-shadow: none; }
+
 .admin-layout .form-panel,
 .admin-layout .admin-card {
   padding: 24px;

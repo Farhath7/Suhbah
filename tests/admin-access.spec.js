@@ -77,11 +77,17 @@ test('public navigation hides admin and dashboard access requires an admin sessi
     await page.locator('[name="password"]').fill(password);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page.locator('.admin-shell')).toBeVisible();
+    await expect(page.locator('#eventForm')).toBeHidden();
+    await page.locator('#eventEditor > summary').click();
+    await expect(page.locator('#eventForm')).toBeVisible();
+    await page.locator('#eventEditor > summary').click();
+    await expect(page.locator('#eventForm')).toBeHidden();
     await expect(page.locator('a[href="/admin"]')).toHaveCount(1);
     await page.setViewportSize({ width: 1440, height: 1100 });
     await page.screenshot({ path: test.info().outputPath('admin-desktop.png'), fullPage: true });
     expect((await page.locator('.admin-event-card').first().boundingBox()).height).toBeLessThan(350);
     await page.locator('[data-edit-event="test-event"]').click();
+    await expect(page.locator('#eventForm')).toBeVisible();
     await expect(page.locator('[name="theme"]')).toHaveValue('Finding Your Way Back');
     await page.locator('[name="theme"]').fill('Finding Your Way Back - updated');
     const communityGroupLink = 'https://chat.whatsapp.com/test-monthly-group';
@@ -92,6 +98,7 @@ test('public navigation hides admin and dashboard access requires an admin sessi
     await expect(page.locator('[name="communityGroupLink"]')).toHaveValue(communityGroupLink);
     await page.getByRole('button', { name: 'Cancel editing', exact: true }).click();
     await expect(page.locator('[name="theme"]')).toHaveValue('');
+    await expect(page.locator('#eventForm')).toBeHidden();
     // The quick control uses the same persisted status as the form and API gate.
     const publicRegistration = await page.context().newPage();
     await publicRegistration.goto(`${base}/register/test-event`);
