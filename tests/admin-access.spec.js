@@ -26,8 +26,8 @@ test('public navigation hides admin and dashboard access requires an admin sessi
     fs.writeFileSync(path.join(temporaryRoot, 'data', 'suhbah-db.json'), JSON.stringify({
       adminUsers: [{ id: 'admin-1', name: 'Test Admin', email, passwordHash: crypto.createHash('sha256').update(password).digest('hex') }],
       events: [
-        { id: 'test-event', number: 'Suhbah 03', theme: 'Finding Your Way Back', date: '2026-10-24', time: '10:00 AM', location: 'Bengaluru', status: 'upcoming', registrationStatus: 'Open', description: 'A gathering for reflection.' },
         { id: 'past-event', number: 'Suhbah 01', theme: 'How the Quran changes you', date: '2026-08-22', time: '10:00 AM', location: 'Bengaluru', status: 'past', registrationStatus: 'Closed', description: 'Our first gathering.' },
+        { id: 'test-event', number: 'Suhbah 03', theme: 'Finding Your Way Back', date: '2026-10-24', time: '10:00 AM', location: 'Bengaluru', status: 'upcoming', registrationStatus: 'Open', description: 'A gathering for reflection.' },
       ], testimonials: [], registrations: [], communityStats: {}, socialLinks: {},
     }));
     const port = await new Promise((resolve, reject) => {
@@ -85,7 +85,12 @@ test('public navigation hides admin and dashboard access requires an admin sessi
     await expect(page.locator('a[href="/admin"]')).toHaveCount(1);
     await page.setViewportSize({ width: 1440, height: 1100 });
     await page.screenshot({ path: test.info().outputPath('admin-desktop.png'), fullPage: true });
-    expect((await page.locator('.admin-event-card').first().boundingBox()).height).toBeLessThan(350);
+    await expect(page.locator('.admin-event-card').first()).toHaveAttribute('data-event-id', 'test-event');
+    await expect(page.locator('.admin-event-card').first()).toContainText('Latest Suhbah');
+    const firstTile = await page.locator('.admin-event-card').nth(0).boundingBox();
+    const secondTile = await page.locator('.admin-event-card').nth(1).boundingBox();
+    expect(secondTile.y).toBe(firstTile.y);
+    expect(secondTile.x).toBeGreaterThan(firstTile.x);
     await page.locator('[data-edit-event="test-event"]').click();
     await expect(page.locator('#eventForm')).toBeVisible();
     await expect(page.locator('[name="theme"]')).toHaveValue('Finding Your Way Back');

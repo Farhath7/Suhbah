@@ -3706,6 +3706,17 @@ td {
   gap: 16px;
 }
 
+.admin-event-library { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.admin-event-library > .admin-list-heading, .admin-event-library > .admin-empty { grid-column: 1 / -1; }
+.admin-event-library .admin-event-card { display: flex; min-width: 0; flex-direction: column; align-items: stretch; border-top: 3px solid #b4c9d2; background: linear-gradient(160deg, #f6f9fb, #fff 45%); }
+.admin-event-library .admin-event-card.is-latest { border-top-color: var(--navy); box-shadow: 0 4px 20px #29435a0c; }
+.admin-latest-label { align-self: flex-start; margin-top: 14px; padding: 4px 8px; border-radius: 5px; background: #eaf0f6; color: var(--navy); font-size: .65rem; font-weight: 650; }
+.admin-event-library .admin-event-card h3 { overflow-wrap: anywhere; font-family: var(--font-display); font-size: 1.35rem; line-height: 1.25; margin: 14px 0 12px; }
+.admin-event-library .admin-event-details { margin-bottom: auto; padding-bottom: 18px; }
+.admin-event-library .admin-event-registration { margin-top: 8px; }
+@media (max-width: 1199px) { .admin-event-library { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 699px) { .admin-event-library { grid-template-columns: minmax(0, 1fr); } }
+
 .admin-list-heading,
 .admin-event-top,
 .admin-event-registration {

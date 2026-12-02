@@ -50,5 +50,5 @@ module.exports = { createPreviewServer };
 if (require.main === module) {
   const registrationControls = process.argv.includes('--registration-controls');
   const port = registrationControls ? 4182 : 4181;
-  createPreviewServer({ registrationControls }).listen(port, '127.0.0.1', () => console.log(`Registration preview: http://127.0.0.1:${port}/admin`));
+  createPreviewServer({ registrationControls: true }).listen(port, '127.0.0.1', () => console.log(`Interactive registration preview: http://127.0.0.1:${port}/admin`));
 }

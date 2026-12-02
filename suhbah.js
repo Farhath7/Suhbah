@@ -1169,6 +1169,8 @@
 
   function eventsAdmin() {
     const active = editing.events ? db.events.find((event) => event.id === editing.events) : null;
+    const eventDate = (event) => Date.parse(event.date || '') || Date.parse(event.createdAt || '') || 0;
+    const events = [...db.events].sort((a, b) => eventDate(b) - eventDate(a) || String(b.number || '').localeCompare(String(a.number || ''), undefined, { numeric: true }));
     return `
       <div class="admin-grid admin-events-grid">
         <details class="admin-event-editor" id="eventEditor" ${active ? 'open' : ''}>
@@ -1194,11 +1196,12 @@
           </div>
         </form>
         </details>
-        <div class="admin-cards">
+        <div class="admin-cards admin-event-library" role="region" aria-label="Event library">
           <div class="admin-list-heading"><div><span class="admin-overline">YOUR GATHERINGS</span><h2>Event library</h2></div><span class="admin-count">${db.events.length} events</span></div>
-          ${db.events.map((event) => `
-            <article class="admin-card admin-event-card">
+          ${events.map((event, index) => `
+            <article class="admin-card admin-event-card ${index === 0 ? 'is-latest' : ''}" data-event-id="${html(event.id)}">
               <div class="admin-event-top"><span class="event-kicker">${html(event.number)}</span><span class="admin-status ${event.status === 'upcoming' ? 'is-upcoming' : ''}">${html(event.status)}</span></div>
+              ${index === 0 ? '<span class="admin-latest-label">Latest Suhbah</span>' : ''}
               <h3>${html(event.theme)}</h3>
               <p class="admin-event-details">${html(event.date ? shortDate(`${event.date}T00:00:00`) : 'Date to be confirmed')}${event.time ? ` &middot; ${html(event.time)}` : ''}<br>${html(event.location || 'Location to be confirmed')}</p>
               <div class="admin-event-registration"><span>Registration <strong>${html(event.registrationStatus)}</strong></span><span>${db.registrations.filter((reg) => reg.eventId === event.id).length} registered</span></div>
