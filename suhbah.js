@@ -221,7 +221,7 @@
           <div class="bookmark-controls-heading"><h2>Make it yours</h2><p>Pick a design. Add your name.</p></div>
           <label class="field bookmark-template-field" for="bookmarkTemplate"><span>Choose your template</span>
             <span class="bookmark-template-select"><span class="bookmark-swatch bookmark-swatch-palestine" id="bookmarkSelectedSwatch" aria-hidden="true"></span><select id="bookmarkTemplate" name="bookmarkTemplate">
-              <option value="palestine">Palestine</option><option value="palestine-olives">Palestine &amp; olives</option><option value="heritage">Olive &amp; heritage</option><option value="jerusalem">Jerusalem stories</option><option value="watermelon">Watermelon &amp; keffiyeh</option><option value="olive">Olive garden</option><option value="midnight">Midnight gold</option><option value="rose">Rose arch</option>
+              <option value="palestine">Palestine</option><option value="palestine-olives">Palestine &amp; olives</option><option value="olive-hands">Hands &amp; olive branches</option><option value="heritage">Olive &amp; heritage</option><option value="jerusalem">Jerusalem stories</option><option value="watermelon">Watermelon &amp; keffiyeh</option><option value="olive">Olive garden</option><option value="midnight">Midnight gold</option><option value="rose">Rose arch</option>
             </select></span>
           </label>
           <div class="bookmark-name-section">
@@ -260,6 +260,7 @@
     const templates = {
       palestine: { title: 'Palestine', color: '#762f2c', image: '/assets/bookmark-palestine.jpg' },
       'palestine-olives': { title: 'Palestine & olives', color: '#3f593e', image: '/assets/bookmark-palestine-olives.jpg', namePlacement: { x: 0.5, y: 0.228, rotation: 0, maxWidth: 0.74, sizeScale: 0.5 } },
+      'olive-hands': { title: 'Hands & olive branches', color: '#3f593e', image: '/assets/bookmark-olive-hands.png', artworkCrop: { x: 87, width: 556 }, namePlacement: { x: 0.48, y: 0.226, rotation: 0, maxWidth: 0.78, sizeScale: 0.75 } },
       heritage: { title: 'Olive & heritage', color: '#3f593e', image: '/assets/bookmark-olive-heritage.png' },
       jerusalem: { title: 'Jerusalem stories', color: '#762f2c', image: '/assets/bookmark-jerusalem-stories.png' },
       watermelon: { title: 'Watermelon & keffiyeh', color: '#762f2c', image: '/assets/bookmark-watermelon-keffiyeh.png' },
@@ -339,19 +340,20 @@
       if (template !== selectedTemplate) { color.value = templates[template].color; selectedTemplate = template; }
       const artwork = artworks[template];
       const placement = templates[template].namePlacement;
+      const crop = templates[template].artworkCrop;
       const imageTemplate = Boolean(templates[template].image);
       const ready = !imageTemplate || Boolean(artwork?.naturalWidth);
       document.getElementById('bookmarkTemplateLabel').textContent = templates[template].title;
       document.getElementById('bookmarkSelectedSwatch').className = `bookmark-swatch bookmark-swatch-${template}`;
       document.getElementById('bookmarkSizeValue').value = size.value;
       document.getElementById('bookmarkHint').textContent = placement
-        ? 'Type or paste your Arabic name. It sits in the white space above the illustration.'
+        ? 'Type or paste your Arabic name. It sits in the open space above the illustration.'
         : 'Type or paste your Arabic name. It runs vertically through the design.';
       const text = name.value.trim();
       const valid = text.length > 0 && arabicLetters.test(text) && /^[\p{Script_Extensions=Arabic}\s\-]+$/u.test(text);
       name.setCustomValidity(text && !valid ? 'Please enter your name using Arabic letters.' : '');
       download.disabled = !valid || !ready;
-      canvas.width = ready && imageTemplate ? artwork.naturalWidth : 487;
+      canvas.width = ready && imageTemplate ? (crop?.width ?? artwork.naturalWidth) : 487;
       canvas.height = ready && imageTemplate ? artwork.naturalHeight : 1280;
       context.clearRect(0, 0, canvas.width, canvas.height);
       if (imageTemplate) {
@@ -359,7 +361,7 @@
           status.textContent = artwork?.dataset.failed ? 'The design could not load. Please choose another template or refresh.' : 'Loading your design…';
           return;
         }
-        context.drawImage(artwork, 0, 0, canvas.width, canvas.height);
+        context.drawImage(artwork, crop?.x ?? 0, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
       } else paintTemplate(template);
       context.direction = 'rtl';
       context.textAlign = 'center';
