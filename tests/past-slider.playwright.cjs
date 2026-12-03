@@ -28,7 +28,7 @@ test('upcoming slider cards show the schedule and open registration on desktop a
       assert.match(await card.textContent(), /Upcoming/);
       assert.match(await card.textContent(), /6 December 2026/);
       assert.match(await card.textContent(), /3:00 - 5:00 PM/);
-      assert.equal(await card.locator('img').getAttribute('src'), '/assets/suhbah-04-belong-horizontal-display.webp');
+      assert.equal(await card.locator('img').getAttribute('src'), '/assets/suhbah-04-belong-speaker-display.webp');
       assert.equal(await card.locator('.button').innerText(), action);
       await card.focus();
       await page.keyboard.press('Enter');

@@ -1,0 +1,6 @@
+{
+  "tool": "Built-in image_gen",
+  "prompt": "Edit this horizontal Suhbah 04 poster. Add the exact speaker credit \"by Faiza Anjum\" in elegant readable navy serif typography beneath the headline's gold underline and above the date, adjusting spacing minimally if necessary. The word \"by\" must be lowercase. Preserve everything else: horizontal 3:2 canvas, all existing exact headline text, \"SUHBAH 04\", \"6 DECEMBER 2026\", cream paper grain, navy/blue/gold palette, illustrated people, their positions, hills and leaves. Do not redraw or recompose the illustration. Only add the speaker credit and make the smallest spacing adjustment needed to fit it. No other new text.",
+  "reference": "suhbah-04-belong-horizontal-display.webp",
+  "asset": "suhbah-04-belong-speaker-display.webp"
+}

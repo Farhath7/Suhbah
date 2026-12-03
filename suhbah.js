@@ -794,11 +794,11 @@
 
   function pastCard(event, clone = false) {
     const upcoming = event.status === 'upcoming';
-    const image = event.image || (event.id === 'event-suhbah-04' ? '/assets/suhbah-04-belong-horizontal-display.webp' : upcoming ? '/assets/suhbah-quran.jpg' : '');
+    const image = event.image || (event.id === 'event-suhbah-04' ? '/assets/suhbah-04-belong-speaker-display.webp' : upcoming ? '/assets/suhbah-quran.jpg' : '');
     const action = upcoming ? (registrationIsOpen(event) ? (event.registrationStatus === 'Waitlist' ? 'Join Waitlist' : 'Register for this Suhbah') : 'View Suhbah') : 'View Recap';
     return `
       <article class="past-card" data-recap-id="${html(event.id)}" ${clone ? 'data-cover-clone aria-hidden="true"' : ''} role="button" tabindex="${clone ? '-1' : '0'}" aria-label="${upcoming ? action : 'View recap for'} ${html(event.number)}: ${html(event.theme)}">
-        <div class="past-image${image === '/assets/suhbah-04-belong-horizontal-display.webp' ? ' is-landscape' : ''}">${image ? `<img src="${html(displayImage(image))}" alt="${html(event.number)}: ${html(event.theme)}" loading="lazy" decoding="async" />` : ''}</div>
+        <div class="past-image${image === '/assets/suhbah-04-belong-speaker-display.webp' ? ' is-landscape' : ''}">${image ? `<img src="${html(displayImage(image))}" alt="${html(event.number)}: ${html(event.theme)}" loading="lazy" decoding="async" />` : ''}</div>
         <div class="past-body">
           <span class="event-kicker">${html(event.number)}${upcoming ? ' &middot; Upcoming' : ''}</span>
           <h3>${html(event.theme)}</h3>
