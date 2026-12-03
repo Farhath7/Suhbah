@@ -52,6 +52,9 @@ test('Arabic bookmark templates download the exact preview and work on mobile', 
       const preview = await page.locator('#bookmarkCanvas').evaluate((canvas) => ({
         data: canvas.toDataURL(), width: canvas.width, height: canvas.height,
       }));
+      expect({ width: preview.width, height: preview.height }).toEqual({ width: 487, height: 1280 });
+      const bounds = await page.locator('#bookmarkCanvas').boundingBox();
+      expect(bounds.height / bounds.width).toBeCloseTo(1280 / 487, 2);
       const pending = page.waitForEvent('download');
       await downloadButton.click();
       const download = await pending;

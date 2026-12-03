@@ -353,23 +353,33 @@
       const valid = text.length > 0 && arabicLetters.test(text) && /^[\p{Script_Extensions=Arabic}\s\-]+$/u.test(text);
       name.setCustomValidity(text && !valid ? 'Please enter your name using Arabic letters.' : '');
       download.disabled = !valid || !ready;
-      canvas.width = ready && imageTemplate ? (crop?.width ?? artwork.naturalWidth) : 487;
-      canvas.height = ready && imageTemplate ? artwork.naturalHeight : 1280;
+      canvas.width = 487;
+      canvas.height = 1280;
       context.clearRect(0, 0, canvas.width, canvas.height);
+      const artworkWidth = ready && imageTemplate ? (crop?.width ?? artwork.naturalWidth) : canvas.width;
+      const artworkHeight = ready && imageTemplate ? artwork.naturalHeight : canvas.height;
+      context.save();
       if (imageTemplate) {
         if (!ready) {
           status.textContent = artwork?.dataset.failed ? 'The design could not load. Please choose another template or refresh.' : 'Loading your design…';
+          context.restore();
           return;
         }
-        context.drawImage(artwork, crop?.x ?? 0, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+        // Fit the entire artwork into the shared size without stretching or clipping it.
+        context.fillStyle = '#f6f3e6';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        const scale = Math.min(canvas.width / artworkWidth, canvas.height / artworkHeight);
+        context.translate((canvas.width - artworkWidth * scale) / 2, (canvas.height - artworkHeight * scale) / 2);
+        context.scale(scale, scale);
+        context.drawImage(artwork, crop?.x ?? 0, 0, artworkWidth, artworkHeight, 0, 0, artworkWidth, artworkHeight);
       } else paintTemplate(template);
       context.direction = 'rtl';
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       context.fillStyle = color.value;
       const label = text || 'اسمك هنا';
-      let pixels = Number(size.value) * canvas.width / 487 * (placement?.sizeScale || 1);
-      const maxNameWidth = placement ? canvas.width * placement.maxWidth : canvas.height * 0.48;
+      let pixels = Number(size.value) * artworkWidth / 487 * (placement?.sizeScale || 1);
+      const maxNameWidth = placement ? artworkWidth * placement.maxWidth : artworkHeight * 0.48;
       const family = font.value === 'serif' ? '"Times New Roman", serif' : 'Tahoma, Arial, sans-serif';
       context.font = `${pixels}px ${family}`;
       while (context.measureText(label).width > maxNameWidth && pixels > 6) {
@@ -377,9 +387,10 @@
         context.font = `${pixels}px ${family}`;
       }
       context.save();
-      context.translate(canvas.width * (placement?.x ?? (imageTemplate ? 0.30 : 0.50)), canvas.height * (placement?.y ?? (imageTemplate ? 0.48 : 0.50)));
+      context.translate(artworkWidth * (placement?.x ?? (imageTemplate ? 0.30 : 0.50)), artworkHeight * (placement?.y ?? (imageTemplate ? 0.48 : 0.50)));
       context.rotate(placement?.rotation ?? -Math.PI / 2);
       context.fillText(label, 0, 0);
+      context.restore();
       context.restore();
       canvas.setAttribute('aria-label', text ? `Bookmark preview for ${text}` : 'Bookmark preview with a sample Arabic name');
       status.textContent = text && !valid ? 'Please use Arabic letters for your name.' : valid ? 'Your bookmark is ready to download.' : 'Enter your Arabic name to download your bookmark.';
