@@ -221,7 +221,7 @@
           <div class="bookmark-controls-heading"><h2>Make it yours</h2><p>Pick a design. Add your name.</p></div>
           <label class="field bookmark-template-field" for="bookmarkTemplate"><span>Choose your template</span>
             <span class="bookmark-template-select"><span class="bookmark-swatch bookmark-swatch-palestine" id="bookmarkSelectedSwatch" aria-hidden="true"></span><select id="bookmarkTemplate" name="bookmarkTemplate">
-              <option value="palestine">Palestine</option><option value="palestine-olives">Palestine &amp; olives</option><option value="olive-hands">Hands &amp; olive branches</option><option value="heritage">Olive &amp; heritage</option><option value="jerusalem">Jerusalem stories</option><option value="watermelon">Watermelon &amp; keffiyeh</option><option value="olive">Olive garden</option><option value="midnight">Midnight gold</option><option value="rose">Rose arch</option>
+              <option value="palestine">Palestine</option><option value="palestine-olives">Palestine &amp; olives</option><option value="olive-hands">Syria inspired</option><option value="heritage">Olive &amp; heritage</option><option value="jerusalem">Jerusalem stories</option><option value="watermelon">Watermelon &amp; keffiyeh</option><option value="olive">Olive garden</option><option value="midnight">Midnight gold</option><option value="rose">Rose arch</option>
             </select></span>
           </label>
           <div class="bookmark-name-section">
@@ -260,7 +260,7 @@
     const templates = {
       palestine: { title: 'Palestine', color: '#762f2c', image: '/assets/bookmark-palestine.jpg' },
       'palestine-olives': { title: 'Palestine & olives', color: '#3f593e', image: '/assets/bookmark-palestine-olives.jpg', namePlacement: { x: 0.5, y: 0.228, rotation: 0, maxWidth: 0.74, sizeScale: 0.5 } },
-      'olive-hands': { title: 'Hands & olive branches', color: '#3f593e', image: '/assets/bookmark-olive-hands.png', artworkCrop: { x: 87, width: 556 }, namePlacement: { x: 0.48, y: 0.226, rotation: 0, maxWidth: 0.78, sizeScale: 0.75 } },
+      'olive-hands': { title: 'Syria inspired', color: '#3f593e', image: '/assets/bookmark-olive-hands.png', artworkCrop: { x: 87, width: 556 }, namePlacement: { x: 0.48, y: 0.226, rotation: 0, maxWidth: 0.78, sizeScale: 0.75 } },
       heritage: { title: 'Olive & heritage', color: '#3f593e', image: '/assets/bookmark-olive-heritage.png' },
       jerusalem: { title: 'Jerusalem stories', color: '#762f2c', image: '/assets/bookmark-jerusalem-stories.png' },
       watermelon: { title: 'Watermelon & keffiyeh', color: '#762f2c', image: '/assets/bookmark-watermelon-keffiyeh.png' },
