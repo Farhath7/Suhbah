@@ -3,6 +3,44 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
+test('upcoming slider cards show the schedule and open registration on desktop and mobile', { timeout: 30000 }, async () => {
+  const browser = await chromium.launch();
+  try {
+    for (const [width, registrationStatus, action] of [[1440, 'Open', 'Register for this Suhbah'], [390, 'Waitlist', 'Join Waitlist'], [390, 'Closed', 'View Suhbah']]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+      const fixture = {
+        events: [
+          { id: 'event-suhbah-04', number: 'Suhbah 04', theme: 'You Don’t have to Fit In to Belong', status: 'upcoming', registrationStatus, date: '2026-12-06', time: '3:00 - 5:00 PM', location: 'Bangalore', description: 'Our next gathering.' },
+          { id: 'previous', number: 'Suhbah 03', theme: 'Previous gathering', status: 'past', date: '2026-11-01' },
+        ],
+        testimonials: [], registrations: [], communityStats: {}, socialLinks: {},
+      };
+      await page.route('**/*', route => {
+        const url = new URL(route.request().url());
+        const file = { '/': 'index.html', '/suhbah.js': 'suhbah.js', '/quran-library.js': 'quran-library.js', '/suhbah.css': 'suhbah.css' }[url.pathname];
+        if (url.pathname === '/api/public') return route.fulfill({ json: fixture });
+        if (file) return route.fulfill({ path: path.join(__dirname, '..', file) });
+        return route.fulfill({ status: 204 });
+      });
+      await page.goto('https://suhbah.test/');
+      const card = page.locator('.past-card[data-recap-id="event-suhbah-04"]:not([data-cover-clone])');
+      assert.equal(await page.locator('.past-card:not([data-cover-clone])').count(), 2);
+      assert.match(await card.textContent(), /Upcoming/);
+      assert.match(await card.textContent(), /6 December 2026/);
+      assert.match(await card.textContent(), /3:00 - 5:00 PM/);
+      assert.equal(await card.locator('img').getAttribute('src'), '/assets/suhbah-04-belong-display.webp');
+      assert.equal(await card.locator('.button').innerText(), action);
+      await card.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL('**/#register');
+      assert.equal(await page.locator('.recap-dialog').count(), 0);
+      assert.match(await page.locator('#register').innerText(), /Suhbah 04/);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});
+
 test('coverflow centers and enlarges covers with arrows, keyboard, scrolling and working recaps', { timeout: 60000 }, async () => {
   const root = path.resolve(__dirname, '..');
   const browser = await chromium.launch();

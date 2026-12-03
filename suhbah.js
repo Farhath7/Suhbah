@@ -424,8 +424,11 @@
 
   function publicMain() {
     const event = upcomingEvent();
-    const past = db.events.filter((item) => item.status === 'past');
-    const covers = past.length > 1 ? [...past, ...past, ...past] : past;
+    const gatherings = [
+      ...db.events.filter((item) => item.status === 'upcoming').sort((a, b) => new Date(a.date) - new Date(b.date)),
+      ...db.events.filter((item) => item.status === 'past'),
+    ];
+    const covers = gatherings.length > 1 ? [...gatherings, ...gatherings, ...gatherings] : gatherings;
     const stats = db.communityStats;
 
     return `
@@ -502,10 +505,10 @@
         <section class="section white" id="events">
           <div class="container">
             ${upcomingEventCards()}
-            <div class="section-head past-slider-heading fade-in"><div><h2 id="pastSuhbahsTitle">Previous Suhbahs</h2><p class="past-swipe-hint">Swipe to bring a gathering into focus &rarr;</p></div></div>
+            <div class="section-head past-slider-heading fade-in"><div><h2 id="pastSuhbahsTitle">Suhbah Gatherings</h2><p class="past-swipe-hint">Swipe to bring a gathering into focus &rarr;</p></div></div>
             <div class="past-coverflow">
               <button class="past-slider-arrow" type="button" data-past-prev aria-label="Previous Suhbahs" aria-controls="pastSuhbahsSlider" disabled>&lt;&lt;</button>
-              <div class="past-grid" id="pastSuhbahsSlider" role="region" aria-roledescription="carousel" aria-labelledby="pastSuhbahsTitle" tabindex="0">${covers.map((event, index) => `<div class="past-slide">${pastCard(event, covers.length > past.length && (index < past.length || index >= past.length * 2))}</div>`).join('')}</div>
+              <div class="past-grid" id="pastSuhbahsSlider" role="region" aria-roledescription="carousel" aria-labelledby="pastSuhbahsTitle" tabindex="0">${covers.map((event, index) => `<div class="past-slide">${pastCard(event, covers.length > gatherings.length && (index < gatherings.length || index >= gatherings.length * 2))}</div>`).join('')}</div>
               <button class="past-slider-arrow" type="button" data-past-next aria-label="Next Suhbahs" aria-controls="pastSuhbahsSlider" disabled>&gt;&gt;</button>
             </div>
           </div>
@@ -790,15 +793,19 @@
   }
 
   function pastCard(event, clone = false) {
+    const upcoming = event.status === 'upcoming';
+    const image = event.image || (event.id === 'event-suhbah-04' ? '/assets/suhbah-04-belong-display.webp' : upcoming ? '/assets/suhbah-quran.jpg' : '');
+    const action = upcoming ? (registrationIsOpen(event) ? (event.registrationStatus === 'Waitlist' ? 'Join Waitlist' : 'Register for this Suhbah') : 'View Suhbah') : 'View Recap';
     return `
-      <article class="past-card" data-recap-id="${html(event.id)}" ${clone ? 'data-cover-clone aria-hidden="true"' : ''} role="button" tabindex="${clone ? '-1' : '0'}" aria-label="View recap for ${html(event.number)}: ${html(event.theme)}">
-        <div class="past-image">${event.image ? `<img src="${html(displayImage(event.image))}" alt="${html(event.number)}: ${html(event.theme)}" loading="lazy" decoding="async" />` : ''}</div>
+      <article class="past-card" data-recap-id="${html(event.id)}" ${clone ? 'data-cover-clone aria-hidden="true"' : ''} role="button" tabindex="${clone ? '-1' : '0'}" aria-label="${upcoming ? action : 'View recap for'} ${html(event.number)}: ${html(event.theme)}">
+        <div class="past-image">${image ? `<img src="${html(displayImage(image))}" alt="${html(event.number)}: ${html(event.theme)}" loading="lazy" decoding="async" />` : ''}</div>
         <div class="past-body">
-          <span class="event-kicker">${html(event.number)}</span>
+          <span class="event-kicker">${html(event.number)}${upcoming ? ' &middot; Upcoming' : ''}</span>
           <h3>${html(event.theme)}</h3>
+          ${upcoming ? `<p>${html(dateLabel(event.date))} &middot; ${html(event.time)}</p>` : ''}
           ${event.speaker ? `<p class="speaker-line"><span>Speaker:</span> ${html(event.speaker)}</p>` : ''}
           <p>${html(event.description)}</p>
-          <span class="button linkish">View Recap</span>
+          <span class="button linkish">${action}</span>
         </div>
       </article>
     `;
@@ -807,6 +814,7 @@
   function openRecap(eventId) {
     const session = db.events.find((event) => event.id === eventId);
     if (!session) return;
+    if (session.status === 'upcoming') return route(registrationUrl(session));
     const recapPoints = (session.recap || session.description || '').split(/\r?\n/).map((point) => point.trim()).filter(Boolean);
     document.querySelector('.recap-overlay')?.remove();
     document.body.classList.add('modal-open');

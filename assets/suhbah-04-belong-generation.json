@@ -1,0 +1,6 @@
+{
+  "tool": "Built-in image_gen",
+  "prompt": "Use case: ads-marketing. Create a polished portrait event cover for a Quran reflection community gathering, used as the artwork in a website slider. Format portrait 2:3. Theme: belonging without conformity. Editorial paper-cut illustration with tactile fine grain: a small welcoming circle of diverse abstract human silhouettes in deep navy and muted blue, each with a distinct shape, around a soft warm pool of light, one individual approaching and finding an open place. Quiet, thoughtful, warm and dignified mood. Cream background, deep navy typography, dusty blue and subtle warm gold accents. Strong clear hierarchy, artwork lower half and large beautifully typeset text in upper half, generous margins. Exact text only: small top \"SUHBAH 04\", large headline \"You Don’t Have to Fit In to Belong\", small bottom \"6 DECEMBER 2026\". Spell all text correctly, readable at small size. No invented venue, logos, Arabic text, watermarks or extra copy.",
+  "source": "Generated for the Suhbah 04 slider cover",
+  "asset": "suhbah-04-belong-display.webp"
+}
