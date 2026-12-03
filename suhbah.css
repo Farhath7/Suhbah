@@ -1780,8 +1780,7 @@ h3 {
   backface-visibility: hidden;
 }
 .section .past-grid .past-card.is-centered { box-shadow: 0 24px 40px #24394a30; }
-.section .past-grid .past-image { height: auto; aspect-ratio: 1; flex-shrink: 0; }
-.section .past-grid .past-image.is-landscape { aspect-ratio: 3 / 2; }
+.section .past-grid .past-image { height: auto; aspect-ratio: 3 / 2; flex-shrink: 0; }
 .past-grid .past-body { padding: 20px; text-align: center; }
 .past-grid .past-body > p:not(.speaker-line) { display: none; }
 .past-grid .past-body h3 { margin: 8px 0 14px; font-size: 1.2rem; }
