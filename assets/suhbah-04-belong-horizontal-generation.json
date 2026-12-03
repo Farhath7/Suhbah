@@ -1,0 +1,6 @@
+{
+  "tool": "Built-in image_gen",
+  "prompt": "Edit this Suhbah 04 event poster into a horizontal landscape composition, aspect ratio 3:2. Preserve its beautiful paper-cut illustration style, cream paper grain, navy serif typography, warm gold accents, dusty blue hills, and the same welcoming group of people and approaching person. Recompose, do not stretch or crop the portrait. Put large readable headline on the left and the welcoming gathering illustration on the right, balanced with generous margins. Exact text: \"SUHBAH 04\" at top left; \"You Don’t Have to Fit In to Belong\" as the prominent headline on left; \"6 DECEMBER 2026\" below it. Keep all people comfortably inside the composition, preserve the feeling of the original. No extra words, logos, watermark, venue or schedule. The deliverable must be a horizontal landscape poster.",
+  "reference": "suhbah-04-belong-display.webp",
+  "asset": "suhbah-04-belong-horizontal-display.webp"
+}
