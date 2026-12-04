@@ -48,9 +48,10 @@ test('reminder emails contain correct copy, escaped content, details, and waitli
     message = mail;
     return { accepted: [registration.email], messageId: 'test-id' };
   } });
-  for (const [kind, word] of [['day-before', 'tomorrow'], ['event-day', 'today']]) {
+  for (const [kind, subject, heading] of [['day-before', 'One more sleep! Suhbah is tomorrow', 'Tomorrow, we gather.'], ['event-day', 'Today’s the day! See you at Suhbah', 'Today’s the day!']]) {
     await send({ ...registration, name: '<attendee>' }, event, kind);
-    assert.match(message.subject, new RegExp(`Suhbah is ${word}`));
+    assert.ok(message.subject.startsWith(subject));
+    assert.ok(message.html.includes(heading));
     assert.match(message.html, /&lt;attendee&gt;/);
     for (const value of [event.date, event.time, event.location, event.communityGroupLink]) assert.ok(message.text.includes(value));
     assert.match(message.html, /Google Maps/);

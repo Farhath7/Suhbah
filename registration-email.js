@@ -18,9 +18,25 @@ function createConfirmationSender(env = process.env, transport) {
   return async (registration, event, reminder) => {
     const waitlist = registration.registrationStatus === 'Waitlist';
     const eventName = `${event.number}: ${event.theme}`;
-    const heading = reminder ? `Suhbah is ${reminder === 'day-before' ? 'tomorrow' : 'today'}` : (waitlist ? 'You’re on the waitlist' : 'Your registration is confirmed');
+    const reminderCopy = reminder === 'day-before' ? {
+      subject: 'One more sleep! Suhbah is tomorrow',
+      heading: 'Tomorrow, we gather.',
+      opening: 'Suhbah is tomorrow! A little pause from the everyday rush. Time with the Quran. Conversations that stay with you. And good company to share it all with.',
+      welcome: 'We’re so glad you’ll be joining us. Bring your curiosity, a notebook if you like, and yourself — just as you are.',
+      closing: 'Save the details below and plan your journey. We can’t wait to welcome you, in sha Allah!',
+    } : {
+      subject: 'Today’s the day! See you at Suhbah',
+      heading: 'Today’s the day!',
+      opening: 'Suhbah is today! Your everyday to-do list can wait a little — there’s space today for Quranic reflection, fresh perspectives, and meaningful company.',
+      welcome: 'We’re looking forward to seeing you. Come with your questions, your reflections, and an open heart.',
+      closing: 'Check the time and venue below, and give yourself a little time to settle in before we begin. See you soon, in sha Allah!',
+    };
+    const heading = reminder ? reminderCopy.heading : (waitlist ? 'You’re on the waitlist' : 'Your registration is confirmed');
+    const reminderParagraphs = [reminderCopy.opening, ...(waitlist
+      ? ['You are still on the waitlist. Please attend only if the team confirms your spot. Keep an eye on your inbox — we’ll contact you if a spot opens.']
+      : [reminderCopy.welcome, reminderCopy.closing])];
     const introduction = reminder
-      ? `${eventName} is ${reminder === 'day-before' ? 'tomorrow' : 'today'}.${waitlist ? ' You are still on the waitlist. Please attend only if the team confirms your spot.' : ' We look forward to seeing you there.'}`
+      ? reminderParagraphs.join('\n\n')
       : (waitlist ? `You are on the waitlist for ${eventName}. We will contact you if a spot opens.` : `Your spot is reserved for ${eventName}.`);
     let groupLink = '';
     try {
@@ -56,7 +72,7 @@ function createConfirmationSender(env = process.env, transport) {
         <p style="margin:0 0 20px;font-size:14px;font-weight:bold;letter-spacing:3px;">SUHBAH</p>
         <h1 style="margin:0 0 20px;font-size:26px;line-height:1.3;">${heading}</h1>
         <p style="margin:0 0 12px;">Assalamu alaikum ${escapeHtml(registration.name)},</p>
-        <p style="margin:0 0 24px;">${reminder ? escapeHtml(introduction) : (waitlist ? 'We will contact you if a spot opens.' : 'Your spot is reserved. We look forward to welcoming you.')}</p>
+        ${reminder ? reminderParagraphs.map((paragraph) => `<p style="margin:0 0 20px;">${escapeHtml(paragraph)}</p>`).join('\n') : `<p style="margin:0 0 24px;">${waitlist ? 'We will contact you if a spot opens.' : 'Your spot is reserved. We look forward to welcoming you.'}</p>`}
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f7f2;border-radius:10px;">
           <tr><td style="padding:20px;">
             <h2 style="margin:0 0 16px;font-size:19px;line-height:1.4;">${escapeHtml(eventName)}</h2>
@@ -80,7 +96,7 @@ function createConfirmationSender(env = process.env, transport) {
       from: { name: 'Suhbah', address: user },
       to: { address: registration.email },
       replyTo: user,
-      subject: `${reminder ? heading : (waitlist ? 'Waitlist confirmation' : 'Registration confirmed')} — ${eventName}`.replace(/[\r\n]/g, ' '),
+      subject: `${reminder ? reminderCopy.subject : (waitlist ? 'Waitlist confirmation' : 'Registration confirmed')} — ${eventName}`.replace(/[\r\n]/g, ' '),
       text,
       html,
     });
