@@ -17,7 +17,8 @@ function createConfirmationSender(env = process.env, transport) {
   });
   return async (registration, event, reminder) => {
     const waitlist = registration.registrationStatus === 'Waitlist';
-    const eventName = `${event.number}: ${event.theme}`;
+    const eventNumber = String(event.number || '').replace(/^(Suhbah)\s*#\s*/i, '$1 ');
+    const eventName = `${eventNumber}: ${event.theme}`;
     const reminderCopy = reminder === 'day-before' ? {
       subject: 'One more sleep! Suhbah is tomorrow',
       heading: 'Tomorrow, we gather.',
@@ -63,30 +64,38 @@ function createConfirmationSender(env = process.env, transport) {
       '',
       'The Suhbah team',
     ].join('\n');
+    const colors = reminder
+      ? { background: '#f5f0e6', ink: '#23394b', paper: '#fffdf8', border: '#e1d8c6', details: '#eaf1f5', link: '#173957', button: '#d9b86c', buttonText: '#173957', muted: '#596b78' }
+      : { background: '#f5f4ef', ink: '#243d32', paper: '#ffffff', border: '#e4e8e1', details: '#f5f7f2', link: '#315b41', button: '#315b41', buttonText: '#ffffff', muted: '#606c63' };
     const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-<body style="margin:0;padding:24px 12px;background:#f5f4ef;color:#243d32;font-family:Arial,sans-serif;line-height:1.6;">
+<body style="margin:0;padding:24px 12px;background:${colors.background};color:${colors.ink};font-family:Arial,sans-serif;line-height:1.6;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #e4e8e1;border-radius:16px;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:${colors.paper};border:1px solid ${colors.border};border-radius:16px;">
+      ${reminder ? `<tr><td bgcolor="#173957" align="center" style="padding:28px 24px;background:#173957;border-bottom:4px solid #d9b86c;border-radius:16px 16px 0 0;">
+        <a href="https://suhbah-connect.vercel.app/" style="text-decoration:none;"><img src="https://suhbah-connect.vercel.app/assets/suhbah-logo.png" alt="Suhbah" width="180" height="69" style="display:block;width:180px;max-width:100%;height:auto;margin:0 auto 22px;border:0;border-radius:6px;background:#eaf1f5;color:#173957;font-size:24px;" /></a>
+        <p style="margin:0 0 10px;color:#d9b86c;font-size:11px;font-weight:bold;letter-spacing:2px;">QURAN. REFLECTION. GOOD COMPANY.</p>
+        <h1 style="margin:0;color:#fff8e8;font-size:30px;line-height:1.3;">${heading}</h1>
+      </td></tr>` : ''}
       <tr><td style="padding:32px 24px;">
-        <p style="margin:0 0 20px;font-size:14px;font-weight:bold;letter-spacing:3px;">SUHBAH</p>
-        <h1 style="margin:0 0 20px;font-size:26px;line-height:1.3;">${heading}</h1>
+        ${reminder ? '' : `<p style="margin:0 0 20px;font-size:14px;font-weight:bold;letter-spacing:3px;">SUHBAH</p>
+        <h1 style="margin:0 0 20px;font-size:26px;line-height:1.3;">${heading}</h1>`}
         <p style="margin:0 0 12px;">Assalamu alaikum ${escapeHtml(registration.name)},</p>
         ${reminder ? reminderParagraphs.map((paragraph) => `<p style="margin:0 0 20px;">${escapeHtml(paragraph)}</p>`).join('\n') : `<p style="margin:0 0 24px;">${waitlist ? 'We will contact you if a spot opens.' : 'Your spot is reserved. We look forward to welcoming you.'}</p>`}
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f7f2;border-radius:10px;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${colors.details};border-radius:10px;${reminder ? 'border-left:4px solid #d9b86c;' : ''}">
           <tr><td style="padding:20px;">
             <h2 style="margin:0 0 16px;font-size:19px;line-height:1.4;">${escapeHtml(eventName)}</h2>
             <p style="margin:0 0 8px;"><strong>Date</strong><br>${escapeHtml(event.date)}</p>
             <p style="margin:0 0 8px;"><strong>Time</strong><br>${escapeHtml(event.time)}</p>
             <p style="margin:0;"><strong>Location</strong><br>${escapeHtml(event.location)}</p>
-            ${mapUrl ? `<p style="margin:12px 0 0;"><a href="${escapeHtml(mapUrl)}" style="color:#315b41;text-decoration:underline;">View location on Google Maps</a></p>` : ''}
+            ${mapUrl ? `<p style="margin:12px 0 0;"><a href="${escapeHtml(mapUrl)}" style="color:${colors.link};text-decoration:underline;">View location on Google Maps</a></p>` : ''}
           </td></tr>
         </table>
         ${groupLink ? `<p style="margin:24px 0 14px;">Join the event group for updates and reminders.</p>
-        <table role="presentation" cellspacing="0" cellpadding="0"><tr><td bgcolor="#315b41" style="border-radius:8px;text-align:center;mso-padding-alt:14px 22px;">
-          <a href="${escapeHtml(groupLink)}" style="display:inline-block;padding:14px 22px;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none;">Join WhatsApp group</a>
+        <table role="presentation" cellspacing="0" cellpadding="0"><tr><td bgcolor="${colors.button}" style="border-radius:8px;text-align:center;mso-padding-alt:14px 22px;">
+          <a href="${escapeHtml(groupLink)}" style="display:inline-block;padding:14px 22px;color:${colors.buttonText};font-size:16px;font-weight:bold;text-decoration:none;">Join WhatsApp group</a>
         </td></tr></table>` : ''}
-        <p style="margin:28px 0 0;font-size:14px;color:#606c63;">Questions? Reply to this email.</p>
+        <p style="margin:28px 0 0;font-size:14px;color:${colors.muted};">Questions? Reply to this email.</p>
         <p style="margin:12px 0 0;font-size:14px;">The Suhbah team</p>
       </td></tr>
     </table>
