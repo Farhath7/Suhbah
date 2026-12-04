@@ -69,13 +69,13 @@ function createConfirmationSender(env = process.env, transport) {
       : { background: '#f5f4ef', ink: '#243d32', paper: '#ffffff', border: '#e4e8e1', details: '#f5f7f2', link: '#315b41', button: '#315b41', buttonText: '#ffffff', muted: '#606c63' };
     const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-<body style="margin:0;padding:24px 12px;background:${colors.background};color:${colors.ink};font-family:Arial,sans-serif;line-height:1.6;">
+<body style="margin:0;padding:24px 12px;background:${colors.background};color:${colors.ink};font-family:${reminder ? "'Trebuchet MS',Arial,sans-serif" : 'Arial,sans-serif'};line-height:${reminder ? '1.7' : '1.6'};">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:${colors.paper};border:1px solid ${colors.border};border-radius:16px;">
       ${reminder ? `<tr><td bgcolor="#173957" align="center" style="padding:28px 24px;background:#173957;border-bottom:4px solid #d9b86c;border-radius:16px 16px 0 0;">
-        <a href="https://suhbah-connect.vercel.app/" style="text-decoration:none;"><img src="https://suhbah-connect.vercel.app/assets/suhbah-logo.png" alt="Suhbah" width="180" height="69" style="display:block;width:180px;max-width:100%;height:auto;margin:0 auto 22px;border:0;border-radius:6px;background:#eaf1f5;color:#173957;font-size:24px;" /></a>
+        <a href="https://suhbah-connect.vercel.app/" style="text-decoration:none;"><img src="cid:suhbah-logo" alt="Suhbah" width="180" height="69" style="display:block;width:180px;max-width:100%;height:auto;margin:0 auto 22px;border:0;color:#fff8e8;font-size:24px;" /></a>
         <p style="margin:0 0 10px;color:#d9b86c;font-size:11px;font-weight:bold;letter-spacing:2px;">QURAN. REFLECTION. GOOD COMPANY.</p>
-        <h1 style="margin:0;color:#fff8e8;font-size:30px;line-height:1.3;">${heading}</h1>
+        <h1 style="margin:0;color:#fff8e8;font-family:Georgia,'Times New Roman',serif;font-size:34px;font-weight:normal;letter-spacing:-0.5px;line-height:1.25;">${heading}</h1>
       </td></tr>` : ''}
       <tr><td style="padding:32px 24px;">
         ${reminder ? '' : `<p style="margin:0 0 20px;font-size:14px;font-weight:bold;letter-spacing:3px;">SUHBAH</p>
@@ -84,7 +84,7 @@ function createConfirmationSender(env = process.env, transport) {
         ${reminder ? reminderParagraphs.map((paragraph) => `<p style="margin:0 0 20px;">${escapeHtml(paragraph)}</p>`).join('\n') : `<p style="margin:0 0 24px;">${waitlist ? 'We will contact you if a spot opens.' : 'Your spot is reserved. We look forward to welcoming you.'}</p>`}
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${colors.details};border-radius:10px;${reminder ? 'border-left:4px solid #d9b86c;' : ''}">
           <tr><td style="padding:20px;">
-            <h2 style="margin:0 0 16px;font-size:19px;line-height:1.4;">${escapeHtml(eventName)}</h2>
+            <h2 style="margin:0 0 16px;${reminder ? "font-family:Georgia,'Times New Roman',serif;font-weight:normal;" : ''}font-size:${reminder ? 23 : 19}px;line-height:1.4;">${escapeHtml(eventName)}</h2>
             <p style="margin:0 0 8px;"><strong>Date</strong><br>${escapeHtml(event.date)}</p>
             <p style="margin:0 0 8px;"><strong>Time</strong><br>${escapeHtml(event.time)}</p>
             <p style="margin:0;"><strong>Location</strong><br>${escapeHtml(event.location)}</p>
@@ -108,6 +108,7 @@ function createConfirmationSender(env = process.env, transport) {
       subject: `${reminder ? reminderCopy.subject : (waitlist ? 'Waitlist confirmation' : 'Registration confirmed')} — ${eventName}`.replace(/[\r\n]/g, ' '),
       text,
       html,
+      ...(reminder ? { attachments: [{ filename: 'suhbah-logo.png', path: require('path').join(__dirname, 'assets', 'suhbah-logo-email.png'), cid: 'suhbah-logo' }] } : {}),
     });
     if (!result.accepted?.length) throw new Error('Email was not accepted by the mail server');
     return result.messageId;

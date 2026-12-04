@@ -83,6 +83,23 @@ test('existing and new registrations receive each reminder once across overlappi
   } finally { f.close(); }
 });
 
+test('reminder MIME includes the inline logo without fetching an external image', async () => {
+  const transport = require('nodemailer').createTransport({ streamTransport: true, buffer: true, newline: 'unix' });
+  let raw;
+  const send = createConfirmationSender({}, { sendMail: async (mail) => {
+    const result = await transport.sendMail(mail);
+    raw = result.message.toString();
+    return { accepted: [registration.email], messageId: result.messageId };
+  } });
+  await send(registration, event, 'day-before');
+  assert.match(raw, /Content-ID: <suhbah-logo>/);
+  assert.match(raw, /Content-Type: image\/png/);
+  assert.match(raw, /Content-Disposition: inline/);
+  assert.match(raw, /cid:suhbah-logo/);
+  const logoPath = path.join(__dirname, '../assets/suhbah-logo-email.png');
+  assert.equal(fs.readFileSync(logoPath).subarray(1, 4).toString(), 'PNG');
+});
+
 test('cron routes authenticate, fail closed without configuration, and persist successful delivery', { timeout: 20000 }, async () => {
   const root = path.resolve(__dirname, '..');
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'suhbah-cron-http-'));

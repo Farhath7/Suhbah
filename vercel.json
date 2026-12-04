@@ -8,7 +8,7 @@
   "functions": {
     "server.js": {
       "maxDuration": 300,
-      "includeFiles": "{suhbah.js,suhbah.css,quran-library.js,certs/supabase-ca.crt}"
+      "includeFiles": "{suhbah.js,suhbah.css,quran-library.js,certs/supabase-ca.crt,assets/suhbah-logo-email.png}"
     }
   }
 }
