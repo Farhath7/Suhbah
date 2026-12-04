@@ -12,6 +12,39 @@ Set these server environment variables in Vercel:
 - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: existing production admin credentials.
 - Existing Gmail variables remain optional for confirmation email.
 
+## Scheduled email reminders
+
+Reminders use the existing `GMAIL_USER` and `GMAIL_APP_PASSWORD`. Set a random
+`CRON_SECRET` in Vercel before deploying; the scheduler fails closed without it.
+Vercel supplies this secret as a Bearer authorization header to both cron routes.
+No database migration is needed. Existing registrations are included.
+
+`vercel.json` schedules `/api/cron/reminders/day-before` at 11:30 UTC (5 PM IST)
+and `/api/cron/reminders/event-day` at 03:30 UTC (9 AM IST) daily. Each checks
+the event date and sends only the matching reminder, with the latest event
+details, map and WhatsApp group. Waitlisted attendees remain clearly waitlisted.
+Past/deleted events and cancelled/deleted registrations are excluded.
+
+Delivery status is stored per registration, event date and reminder kind. Claims
+are committed before sending, preventing overlapping runs from sending the same
+reminder. Gmail failures are recorded and the endpoint returns 503; Vercel cron
+does not automatically retry failures. Check cron logs after deployment. An
+authorized rerun on the same local day retries failed/unfinished deliveries and
+skips sent messages. Abandoned claims expire after ten minutes. SMTP acceptance
+and database persistence cannot be atomic; a crash between them can cause a
+duplicate on recovery. Each run stops claiming work after four minutes, reports
+remaining work with 503, and requires an authorized rerun to finish that day.
+
+Vercel Hobby cron timing can vary by up to an hour; minute-level precision
+requires a suitable Vercel plan or an external scheduler. See
+https://vercel.com/docs/cron-jobs/usage-and-pricing. Both reminder times use
+India time regardless of the server timezone. Emails cannot guarantee an exact
+inbox arrival time.
+
+Run `node --test tests/reminder-email.node.cjs` for isolated scheduling and
+delivery checks. Run `node tests/helpers/reminders-preview.cjs` to inspect both
+emails and the registration confirmation locally; it never sends real email.
+
 Database and service credentials must never be committed or sent to the browser.
 Only the project URL is safe for public use. Supabase's public CA certificate is
 bundled under `certs/`; TLS certificate and hostname verification remain enabled.

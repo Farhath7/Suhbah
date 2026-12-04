@@ -15,9 +15,13 @@ function createConfirmationSender(env = process.env, transport) {
     greetingTimeout: 10000,
     socketTimeout: 20000,
   });
-  return async (registration, event) => {
+  return async (registration, event, reminder) => {
     const waitlist = registration.registrationStatus === 'Waitlist';
     const eventName = `${event.number}: ${event.theme}`;
+    const heading = reminder ? `Suhbah is ${reminder === 'day-before' ? 'tomorrow' : 'today'}` : (waitlist ? 'You’re on the waitlist' : 'Your registration is confirmed');
+    const introduction = reminder
+      ? `${eventName} is ${reminder === 'day-before' ? 'tomorrow' : 'today'}.${waitlist ? ' You are still on the waitlist. Please attend only if the team confirms your spot.' : ' We look forward to seeing you there.'}`
+      : (waitlist ? `You are on the waitlist for ${eventName}. We will contact you if a spot opens.` : `Your spot is reserved for ${eventName}.`);
     let groupLink = '';
     try {
       const url = new URL(event.communityGroupLink);
@@ -31,7 +35,7 @@ function createConfirmationSender(env = process.env, transport) {
     const text = [
       `Assalamu alaikum ${registration.name},`,
       '',
-      waitlist ? `You are on the waitlist for ${eventName}. We will contact you if a spot opens.` : `Your spot is reserved for ${eventName}.`,
+      introduction,
       '',
       `Date: ${event.date}`,
       `Time: ${event.time}`,
@@ -50,9 +54,9 @@ function createConfirmationSender(env = process.env, transport) {
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #e4e8e1;border-radius:16px;">
       <tr><td style="padding:32px 24px;">
         <p style="margin:0 0 20px;font-size:14px;font-weight:bold;letter-spacing:3px;">SUHBAH</p>
-        <h1 style="margin:0 0 20px;font-size:26px;line-height:1.3;">${waitlist ? 'You’re on the waitlist' : 'Your registration is confirmed'}</h1>
+        <h1 style="margin:0 0 20px;font-size:26px;line-height:1.3;">${heading}</h1>
         <p style="margin:0 0 12px;">Assalamu alaikum ${escapeHtml(registration.name)},</p>
-        <p style="margin:0 0 24px;">${waitlist ? 'We will contact you if a spot opens.' : 'Your spot is reserved. We look forward to welcoming you.'}</p>
+        <p style="margin:0 0 24px;">${reminder ? escapeHtml(introduction) : (waitlist ? 'We will contact you if a spot opens.' : 'Your spot is reserved. We look forward to welcoming you.')}</p>
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f7f2;border-radius:10px;">
           <tr><td style="padding:20px;">
             <h2 style="margin:0 0 16px;font-size:19px;line-height:1.4;">${escapeHtml(eventName)}</h2>
@@ -76,7 +80,7 @@ function createConfirmationSender(env = process.env, transport) {
       from: { name: 'Suhbah', address: user },
       to: { address: registration.email },
       replyTo: user,
-      subject: `${waitlist ? 'Waitlist confirmation' : 'Registration confirmed'} — ${eventName}`.replace(/[\r\n]/g, ' '),
+      subject: `${reminder ? heading : (waitlist ? 'Waitlist confirmation' : 'Registration confirmed')} — ${eventName}`.replace(/[\r\n]/g, ' '),
       text,
       html,
     });
@@ -85,4 +89,68 @@ function createConfirmationSender(env = process.env, transport) {
   };
 }
 
-module.exports = { createConfirmationSender };
+const REMINDERS = {
+  'day-before': { offset: 1, hour: 17 },
+  'event-day': { offset: 0, hour: 9 },
+};
+
+function reminderIsDue(event, kind, now) {
+  const schedule = REMINDERS[kind];
+  if (!schedule || event.status !== 'upcoming' || !/^\d{4}-\d{2}-\d{2}$/.test(event.date)) return false;
+  const midnight = Date.parse(`${event.date}T00:00:00+05:30`);
+  if (!Number.isFinite(midnight) || new Date(midnight + 19800000).toISOString().slice(0, 10) !== event.date) return false;
+  const day = midnight - schedule.offset * 86400000;
+  return now >= day + schedule.hour * 3600000 && now < day + 86400000;
+}
+
+// Claim each delivery in a committed transaction, then release the database lock
+// before contacting Gmail. Concurrent cron requests cannot claim the same mail.
+async function sendReminders({ store, send, kind, now = () => Date.now(), budgetMs = 240000 }) {
+  if (!REMINDERS[kind]) throw new Error('Unknown reminder kind');
+  const started = now();
+  const candidates = await store.withDb((db) => db.registrations.flatMap((registration) => {
+    const event = db.events.find((item) => item.id === registration.eventId);
+    return event && reminderIsDue(event, kind, started) ? [registration.id] : [];
+  }), { write: false });
+  const counts = { sent: 0, failed: 0, skipped: 0, remaining: 0 };
+  let cursor = 0;
+  async function worker() {
+    while (cursor < candidates.length && now() - started < budgetMs) {
+      const id = candidates[cursor++];
+      const token = require('crypto').randomUUID();
+      const claimed = await store.withDb((db) => {
+        const registration = db.registrations.find((item) => item.id === id);
+        const event = db.events.find((item) => item.id === registration?.eventId);
+        if (!registration || !event || !reminderIsDue(event, kind, now()) ||
+            !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(String(registration.email || '').trim()) ||
+            ![undefined, 'Open', 'Waitlist'].includes(registration.registrationStatus)) return null;
+        const key = `${event.date}:${kind}`;
+        const previous = registration.reminderEmails?.[key];
+        if (previous?.status === 'sent' || (previous?.status === 'sending' && now() - previous.claimedAt < 600000)) return null;
+        registration.reminderEmails ||= {};
+        registration.reminderEmails[key] = { status: 'sending', token, claimedAt: now() };
+        return { registration: structuredClone(registration), event: structuredClone(event), key };
+      });
+      if (!claimed) { counts.skipped++; continue; }
+      let messageId;
+      let failed = false;
+      try { messageId = await send(claimed.registration, claimed.event, kind); }
+      catch { failed = true; }
+      // If persisting the result fails, retain the lease and fail the request.
+      // Never immediately resend a message that Gmail may already have accepted.
+      await store.withDb((db) => {
+        const saved = db.registrations.find((item) => item.id === id)?.reminderEmails?.[claimed.key];
+        if (saved?.token !== token) return;
+        saved.status = failed ? 'failed' : 'sent';
+        saved.updatedAt = new Date(now()).toISOString();
+        if (!failed) saved.messageId = messageId;
+      });
+      counts[failed ? 'failed' : 'sent']++;
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  counts.remaining = candidates.length - cursor;
+  return counts;
+}
+
+module.exports = { createConfirmationSender, reminderIsDue, sendReminders };

@@ -1027,6 +1027,7 @@
     mount.innerHTML = `<div class="success-panel" tabindex="-1">
       <div><h3>${waitlist ? "You're on the waitlist." : "You're in."}</h3>
         <p class="lead">${waitlist ? 'You joined the waitlist for' : 'Your spot is reserved for'} ${html(registration.eventNumber)}: ${html(registration.eventTheme)}.${waitlist ? ' We will contact you if a spot opens.' : ' We look forward to seeing you there.'}</p>
+        <p class="muted">Email reminders are scheduled for 5 PM the day before and 9 AM on the day of Suhbah (India time).</p>
         ${communityGroupLink(event)}
         <div class="success-actions">${eventCalendarOption(event)}<a class="button secondary" href="/">Back to Suhbah</a></div>
       </div></div>`;

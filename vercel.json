@@ -1,8 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build:vercel",
+  "crons": [
+    { "path": "/api/cron/reminders/day-before", "schedule": "30 11 * * *" },
+    { "path": "/api/cron/reminders/event-day", "schedule": "30 3 * * *" }
+  ],
   "functions": {
     "server.js": {
+      "maxDuration": 300,
       "includeFiles": "{suhbah.js,suhbah.css,quran-library.js,certs/supabase-ca.crt}"
     }
   }

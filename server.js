@@ -3,7 +3,7 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { URL } = require('url');
-const { createConfirmationSender } = require('./registration-email');
+const { createConfirmationSender, sendReminders } = require('./registration-email');
 const { createStore, uploadPdf, downloadPdf, storageConfig } = require('./storage');
 const { waitUntil } = require('@vercel/functions');
 
@@ -697,6 +697,23 @@ async function handleApiWithDb(req, res, url, db, body, afterCommit) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
+    if (url.pathname.startsWith('/api/cron/reminders/')) {
+      res.setHeader('Cache-Control', 'no-store');
+      const secret = process.env.CRON_SECRET;
+      if (!secret) { sendJson(res, 503, { error: 'Reminder scheduler is not configured' }); return; }
+      const expected = Buffer.from(`Bearer ${secret}`);
+      const actual = Buffer.from(req.headers.authorization || '');
+      if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) {
+        sendJson(res, 401, { error: 'Unauthorized' }); return;
+      }
+      if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); sendJson(res, 405, { error: 'Method not allowed' }); return; }
+      const kind = url.pathname.slice('/api/cron/reminders/'.length);
+      if (!['day-before', 'event-day'].includes(kind)) { sendJson(res, 404, { error: 'Unknown reminder' }); return; }
+      if (!sendConfirmation) { sendJson(res, 503, { error: 'Reminder email is not configured' }); return; }
+      const counts = await sendReminders({ store, send: sendConfirmation, kind });
+      sendJson(res, counts.failed || counts.remaining ? 503 : 200, counts);
+      return;
+    }
     if (url.pathname.startsWith('/api/')) {
       await handleApi(req, res, url);
       return;
