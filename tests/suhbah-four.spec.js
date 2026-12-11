@@ -18,6 +18,7 @@ test('Suhbah 04 is publicly visible and accepts registrations for December 6', a
       adminUsers: [], events: [{ id: 'event-7', number: 'Suhbah 03', theme: 'Did I think ?', date: '2026-11-01', time: '3:00 - 5:00 PM', status: 'past', registrationStatus: 'Closed' }],
       registrations: [{ id: 'existing-third', eventId: 'event-7', email: 'old@example.test' }],
       testimonials: [], communityStats: {}, socialLinks: {},
+      contentMigrations: ['add-suhbah-05-details-coming-soon'],
     }));
     const bootstrap = "const http = require('http'); const listen = http.Server.prototype.listen; " +
       "http.Server.prototype.listen = function (...args) { this.once('listening', () => " +
@@ -62,6 +63,7 @@ test('Suhbah 04 is publicly visible and accepts registrations for December 6', a
     await page.locator('[name="attendedBefore"][value="No"]').check();
     await page.locator('[name="source"]').selectOption('Friend');
     await page.getByRole('button', { name: 'Reserve My Spot', exact: true }).click();
+    await page.getByRole('button', { name: 'Skip for now', exact: true }).click();
     await expect(page.locator('.success-panel')).toContainText('Your spot is reserved for Suhbah 04');
     const saved = JSON.parse(fs.readFileSync(database, 'utf8'));
     expect(saved.registrations).toHaveLength(2);

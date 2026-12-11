@@ -375,6 +375,30 @@ function addSuhbahFourWhatsapp(db) {
   db.contentMigrations = [...(db.contentMigrations || []), migration];
 }
 
+function addSuhbahFive(db) {
+  const migration = 'add-suhbah-05-details-coming-soon';
+  if (db.contentMigrations?.includes(migration)) return;
+  if (!db.events?.some((event) => event.id === 'event-7' && /^Suhbah\s*#?0?3$/i.test(event.number))) return;
+  const now = new Date().toISOString();
+  const fourth = db.events.find((event) => event.id === 'event-suhbah-04');
+  if (fourth?.date === '2026-12-06' && fourth.status === 'upcoming') {
+    fourth.status = 'past';
+    fourth.registrationStatus = 'Closed';
+    fourth.updatedAt = now;
+  }
+  if (!db.events.some((event) => /^Suhbah\s*#?0?5$/i.test(event.number))) {
+    db.events.unshift({
+      id: 'event-suhbah-05', number: 'Suhbah 05', theme: 'Theme to be decided',
+      date: '', time: 'To be announced soon', location: 'Venue to be announced soon',
+      description: 'Our next gathering is on its way. The theme, date, and venue will be announced soon.',
+      speaker: 'To be announced', status: 'upcoming', registrationStatus: 'Open',
+      image: '', mapUrl: '', communityGroupLink: '', speechLink: '',
+      createdAt: now, updatedAt: now,
+    });
+  }
+  db.contentMigrations = [...(db.contentMigrations || []), migration];
+}
+
 async function handleApiWithDb(req, res, url, db, body, afterCommit) {
   // Apply to public reads too; the next write persists this one-time content update.
   archiveSuhbahThree(db);
@@ -382,6 +406,7 @@ async function handleApiWithDb(req, res, url, db, body, afterCommit) {
   formatSuhbahThreeNumber(db);
   openSuhbahFour(db);
   addSuhbahFourWhatsapp(db);
+  addSuhbahFive(db);
 
   if (req.method === 'GET' && url.pathname === '/api/public') {
     sendJson(res, 200, publicDb(db));

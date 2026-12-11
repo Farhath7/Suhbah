@@ -76,6 +76,7 @@
   }
 
   function dateLabel(date) {
+    if (!date) return 'Date to be announced soon';
     return new Intl.DateTimeFormat('en-IN', {
       weekday: 'long',
       day: 'numeric',
@@ -674,9 +675,9 @@
           ${titleParts ? `<span class="event-upcoming-status">${html(titleParts[2])}</span>` : ''}
           <p class="event-description">${html(event.description)}</p>
           <div class="event-meta">${meta('Date', dateLabel(event.date))}${meta('Time', event.time)}${meta('Location', event.location, event.mapUrl)}</div>
-          <div class="countdown" data-countdown="${html(event.date)}T17:00:00+05:30">
+          ${event.date ? `<div class="countdown" data-countdown="${html(event.date)}T17:00:00+05:30">
             ${['Days', 'Hours', 'Minutes', 'Seconds'].map((label) => `<div class="count-unit"><span class="count-value">00</span><span class="count-label">${label}</span></div>`).join('')}
-          </div>
+          </div>` : ''}
           <a class="button primary event-reserve-button" href="${registrationUrl(event)}" data-route>${registrationIsOpen(event) ? (event.registrationStatus === 'Waitlist' ? 'Join the Waitlist' : 'Reserve Your Spot') : 'View Suhbah'}</a>
         </div>
       </article>
@@ -1202,7 +1203,7 @@
           <div class="form-grid">
             ${adminInput('Event number', 'number', active?.number)}
             ${adminInput('Theme', 'theme', active?.theme)}
-            ${adminInput('Date', 'date', active?.date, 'date')}
+            ${adminInput('Date (leave blank to announce later)', 'date', active?.date, 'date', false)}
             ${adminInput('Time', 'time', active?.time)}
             ${adminInput('Location', 'location', active?.location)}
             ${adminInput('Speaker', 'speaker', active?.speaker, 'text', false)}

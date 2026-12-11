@@ -54,7 +54,7 @@ function createConfirmationSender(env = process.env, transport) {
       '',
       introduction,
       '',
-      `Date: ${event.date}`,
+      `Date: ${event.date || 'Date to be announced soon'}`,
       `Time: ${event.time}`,
       `Location: ${event.location}`,
       ...(mapUrl ? [`Google Maps: ${mapUrl}`] : []),
@@ -85,7 +85,7 @@ function createConfirmationSender(env = process.env, transport) {
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${colors.details};border-radius:10px;${reminder ? 'border-left:4px solid #d9b86c;' : ''}">
           <tr><td style="padding:20px;">
             <h2 style="margin:0 0 16px;${reminder ? "font-family:Georgia,'Times New Roman',serif;font-weight:normal;" : ''}font-size:${reminder ? 23 : 19}px;line-height:1.4;">${escapeHtml(eventName)}</h2>
-            <p style="margin:0 0 8px;"><strong>Date</strong><br>${escapeHtml(event.date)}</p>
+            <p style="margin:0 0 8px;"><strong>Date</strong><br>${escapeHtml(event.date || 'Date to be announced soon')}</p>
             <p style="margin:0 0 8px;"><strong>Time</strong><br>${escapeHtml(event.time)}</p>
             <p style="margin:0;"><strong>Location</strong><br>${escapeHtml(event.location)}</p>
             ${mapUrl ? `<p style="margin:12px 0 0;"><a href="${escapeHtml(mapUrl)}" style="color:${colors.link};text-decoration:underline;">View location on Google Maps</a></p>` : ''}
