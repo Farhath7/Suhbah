@@ -121,7 +121,7 @@ test('public navigation hides admin and dashboard access requires an admin sessi
     // A response from a form opened before closure must also be rejected.
     const blockedSubmission = await request.post(`${base}/api/registrations`, { data: {
       eventId: 'test-event', name: 'Blocked preview', email: 'blocked@example.test', phone: '0000000000',
-      age: '25', gender: 'Female', profile: 'Student', attendedBefore: 'No', receivedQuran: 'Not applicable', source: 'Friend',
+      age: '25', gender: 'Female', profile: 'Student', attendedBefore: 'No', receivedQuran: 'No', source: 'Friend',
     } });
     expect(blockedSubmission.status()).toBe(409);
     expect(JSON.parse(fs.readFileSync(path.join(temporaryRoot, 'data', 'suhbah-db.json'), 'utf8')).registrations).toHaveLength(0);
@@ -265,7 +265,7 @@ test('public navigation hides admin and dashboard access requires an admin sessi
     await expect(page.getByRole('link', { name: "Join this month's Suhbah WhatsApp group" })).toHaveAttribute('href', communityGroupLink);
     const savedDb = JSON.parse(fs.readFileSync(path.join(temporaryRoot, 'data', 'suhbah-db.json'), 'utf8'));
     expect(savedDb.registrations).toHaveLength(1);
-    expect(savedDb.registrations[0]).toMatchObject({ eventId: 'test-event', email: 'attendee@example.test', receivedQuran: 'Not applicable' });
+    expect(savedDb.registrations[0]).toMatchObject({ eventId: 'test-event', email: 'attendee@example.test', receivedQuran: 'No' });
     expect(savedDb.registrations[0].confirmationEmailStatus).toBe('not_configured');
     const registrationId = savedDb.registrations[0].id;
     expect((await request.delete(`${base}/api/admin/registrations`, { data: { id: registrationId } })).status()).toBe(401);

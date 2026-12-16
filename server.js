@@ -499,7 +499,7 @@ async function handleApiWithDb(req, res, url, db, body, afterCommit) {
       gender: body.gender,
       profile: body.profile,
       attendedBefore: body.attendedBefore,
-      receivedQuran: body.receivedQuran,
+      receivedQuran: body.attendedBefore === 'No' ? 'No' : body.receivedQuran,
       source: body.source,
       message: body.message || '',
       createdAt: new Date().toISOString(),

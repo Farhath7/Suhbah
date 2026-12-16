@@ -1828,7 +1828,7 @@
       event.preventDefault();
       const form = event.target;
       const data = formData(form);
-      if (data.attendedBefore === 'No') data.receivedQuran = 'Not applicable';
+      if (data.attendedBefore === 'No') data.receivedQuran = 'No';
       const button = form.querySelector('button[type="submit"]');
       const originalLabel = button.textContent;
       button.disabled = true;
