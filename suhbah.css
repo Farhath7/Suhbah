@@ -4486,3 +4486,10 @@ td {
   object-fit: cover;
   border-radius: 14px;
 }
+
+.upcoming-registration-card > .topic-cover[src*=suhbah-05-answers] {
+  height: auto;
+  aspect-ratio: 3 / 1;
+  min-height: 165px;
+  object-position: center 65%;
+}
