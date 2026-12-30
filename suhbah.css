@@ -4482,6 +4482,7 @@ td {
   grid-column: 1 / -1;
   width: 100%;
   height: clamp(150px, 24vw, 300px);
+  object-position: center 72%;
   object-fit: cover;
   border-radius: 14px;
 }
