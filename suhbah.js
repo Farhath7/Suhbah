@@ -599,6 +599,13 @@
     `;
   }
 
+  function topicImage(event) {
+    if (event.image) return displayImage(event.image);
+    if (event.id === 'event-suhbah-05') return '/assets/suhbah-05-answers.webp';
+    if (event.id === 'event-suhbah-04') return '/assets/suhbah-04-belong-speaker-display.webp';
+    return '';
+  }
+
   function upcomingEventCards() {
     const events = db.events.filter((event) => event.status === 'upcoming').sort((a, b) => new Date(a.date) - new Date(b.date));
     if (!events.length) return '';
@@ -607,6 +614,7 @@
         <div class="galaxy-backdrop" aria-hidden="true">${Array.from({ length: 110 }, () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;--star-size:${.7 + Math.random() * 1.5}px;--twinkle-time:${2 + Math.random() * 4}s;--twinkle-delay:-${Math.random() * 8}s"></i>`).join('')}</div>
         ${ambientSparkles(42)}
         <span class="event-kicker">${html(event.number)} · ${html(event.registrationStatus)}</span>
+        ${topicImage(event) ? `<img class="topic-cover" src="${html(topicImage(event))}" alt="" decoding="async" />` : ''}
         <div class="galaxy-event-summary">
           <h3>${html(event.theme)}</h3>
           <div class="galaxy-event-schedule">
@@ -666,7 +674,7 @@
     return `
       <article class="event-card fade-in" id="upcoming-banner" aria-label="Upcoming Suhbah event">
         <div class="event-card-media">
-          <img class="event-poster" src="${html(displayImage(event.image || '/assets/suhbah-quran.jpg'))}" alt="" decoding="async" fetchpriority="high" />
+          <img class="event-poster" src="${html(topicImage(event) || '/assets/suhbah-quran.jpg')}" alt="" decoding="async" fetchpriority="high" />
           ${registrationStatus(event.registrationStatus)}
         </div>
         <div class="event-card-body">
@@ -808,11 +816,11 @@
 
   function pastCard(event, clone = false) {
     const upcoming = event.status === 'upcoming';
-    const image = event.image || (event.id === 'event-suhbah-04' ? '/assets/suhbah-04-belong-speaker-display.webp' : upcoming ? '/assets/suhbah-quran.jpg' : '');
+    const image = topicImage(event) || (upcoming ? '/assets/suhbah-quran.jpg' : '');
     const action = upcoming ? (registrationIsOpen(event) ? (event.registrationStatus === 'Waitlist' ? 'Join Waitlist' : 'Register for this Suhbah') : 'View Suhbah') : 'View Recap';
     return `
       <article class="past-card" data-recap-id="${html(event.id)}" ${clone ? 'data-cover-clone aria-hidden="true"' : ''} role="button" tabindex="${clone ? '-1' : '0'}" aria-label="${upcoming ? action : 'View recap for'} ${html(event.number)}: ${html(event.theme)}">
-        <div class="past-image">${image ? `<img src="${html(displayImage(image))}" alt="${html(event.number)}: ${html(event.theme)}" loading="lazy" decoding="async" />` : ''}</div>
+        <div class="past-image">${image ? `<img src="${html(image)}" alt="${html(event.number)}: ${html(event.theme)}" loading="lazy" decoding="async" />` : ''}</div>
         <div class="past-body">
           <span class="event-kicker">${html(event.number)}${upcoming ? ' &middot; Upcoming' : ''}</span>
           <h3>${html(event.theme)}</h3>

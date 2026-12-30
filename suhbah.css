@@ -4477,3 +4477,11 @@ td {
 .contribution-step-note { display: block; margin-top: 3px; color: var(--blue); font-size: .7rem; font-weight: 400; }
 .site .contribution-panel :is(.contribution-optional, .contribution-privacy) { color: var(--navy); }
 .site .success-panel .button { font-family: "Figtree", var(--font-body); font-size: .9rem; font-weight: 600; line-height: 1.4; }
+
+.upcoming-registration-card > .topic-cover {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: clamp(150px, 24vw, 300px);
+  object-fit: cover;
+  border-radius: 14px;
+}
