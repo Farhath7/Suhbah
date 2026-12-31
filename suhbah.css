@@ -2224,12 +2224,13 @@ body.modal-open {
 .quran-translations {
   --ink: #06223a;
   --paper: #fff7e9;
+  --gold: #ffd383;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   scroll-margin-top: 84px;
   padding: clamp(28px, 3vw, 44px) 0;
-  background: radial-gradient(ellipse at 20% 42%, var(--ink), transparent 67%),
+  background: radial-gradient(ellipse at 60% 50%, var(--ink), transparent 70%),
     url("/assets/translations/stars.svg"), var(--ink);
   color: var(--paper);
   font-family: Figtree, var(--font-body);
@@ -2252,7 +2253,7 @@ body.modal-open {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .2em;
-  color: #ffd383;
+  color: var(--gold);
 }
 .translations-label::before { content: ""; width: 3.5em; height: 2px; background: currentColor; }
 .translations-intro h2 {
@@ -2277,15 +2278,16 @@ body.modal-open {
   pointer-events: none;
 }
 
-.translation-options { display: grid; gap: 14px; grid-auto-rows: 1fr; }
+.translation-options { display: grid; grid-auto-rows: 1fr; padding-inline: clamp(24px, 2.6vw, 36px); }
 .translation-card {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background: var(--paper);
-  color: var(--ink);
-  padding: 22px clamp(24px, 2.6vw, 36px);
-  border-radius: 12px;
+  padding-block: 22px;
+}
+.translation-card + .translation-card {
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(to right, #ffd383a6, #ffd38340 65%, transparent) 1;
 }
 .translation-card h3 {
   font-family: var(--font-display);
@@ -2294,7 +2296,7 @@ body.modal-open {
   line-height: 1;
   letter-spacing: -.025em;
 }
-.translation-card p { margin: 0 0 16px; font-size: clamp(1rem, 1.3vw, 1.1rem); line-height: 1.35; text-wrap: balance; }
+.translation-card p { margin: 0 0 16px; color: #d8e5ef; font-size: clamp(1rem, 1.3vw, 1.1rem); line-height: 1.35; text-wrap: balance; }
 @media (min-width: 1024px) {
   .translation-card p span { display: block; }
 }
@@ -2307,17 +2309,17 @@ body.modal-open {
   font-weight: 650;
 }
 .translation-actions a { display: grid; place-items: center; min-height: 44px; }
-.translation-actions a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
+.translation-actions a:focus-visible { outline: 3px solid var(--gold); outline-offset: 5px; }
 .translation-actions a[target] {
   padding: .5em 1em;
   min-width: 10em;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
   border-radius: 8px;
 }
-.translation-actions a[target]:hover { background: #224764; }
+.translation-actions a[target]:hover { background: var(--gold); }
 .translation-actions a[download] { text-decoration: underline; text-underline-offset: .24em; }
-.translation-actions a[download]:hover { text-decoration-thickness: 2px; }
+.translation-actions a[download]:hover { color: var(--gold); text-decoration-thickness: 2px; }
 
 @media (max-width: 709px) {
   .translations-layout { grid-template-columns: 1fr; gap: 0; width: min(92%, 560px); }
@@ -2330,10 +2332,10 @@ body.modal-open {
     margin: -6px 0 -8px min(-4vw, 280px - 50vw);
     mask-image: linear-gradient(transparent, black 18% 75%, transparent), linear-gradient(to left, transparent, black 25%);
   }
-  .translation-options { gap: 12px; grid-auto-rows: auto; }
-  .translation-card { padding: 18px clamp(16px, 5vw, 28px); }
+  .translation-options { grid-auto-rows: auto; padding-inline: 0; }
+  .translation-card:last-child { padding-bottom: 0; }
   .translation-card p { margin-bottom: 12px; }
-  .translation-actions { justify-content: space-between; gap: 8px; }
+  .translation-actions { gap: 8px clamp(18px, 6vw, 28px); }
   .translation-actions a[target] { min-width: min(9em, 48%); padding-inline: .7em; }
 }
 @media (max-width: 335px) {

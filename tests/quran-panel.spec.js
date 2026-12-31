@@ -14,7 +14,7 @@ test('translations fade in after the library and link to separate reading and do
   await page.goto(base);
   const section = page.locator('#quran-library + #quran-translations');
   await expect(section).toHaveCSS('opacity', '0');
-  await section.scrollIntoViewIfNeeded();
+  await section.evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
   await expect(section).toHaveCSS('opacity', '1');
   expect(requested).toEqual([]);
   for (const [label, language, filename] of [
