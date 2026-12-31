@@ -2,6 +2,7 @@
   "scripts": {
     "test:storage": "node --test tests/supabase-storage.node.cjs",
     "build:vercel": "node scripts/build-vercel.js",
+    "prestart": "node scripts/prepare-translation.js",
     "start": "node server.js"
   },
   "dependencies": {

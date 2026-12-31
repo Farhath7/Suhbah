@@ -2221,6 +2221,124 @@ body.modal-open {
   .quran-hadith { grid-template-columns: 1fr; grid-template-areas: "translation" "arabic"; gap: 16px; }
 }
 
+.quran-translations {
+  --ink: #06223a;
+  --paper: #fff7e9;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  scroll-margin-top: 84px;
+  padding: clamp(40px, 4.5vw, 72px) 0;
+  background: radial-gradient(ellipse at 20% 42%, var(--ink), transparent 67%),
+    url("/assets/translations/stars.svg"), var(--ink);
+  color: var(--paper);
+  font-family: Figtree, var(--font-body);
+}
+
+.translations-layout {
+  display: grid;
+  width: min(1360px, 92%);
+  margin: 0 auto;
+  grid-template-columns: 2fr 3fr;
+  gap: 5%;
+}
+
+.translations-intro { padding-bottom: min(22vw, 330px); }
+.translations-label {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: clamp(.75rem, 1.15vw, 1rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .2em;
+  color: #ffd383;
+}
+.translations-label::before { content: ""; width: 3.5em; height: 2px; background: currentColor; }
+.translations-intro h2 {
+  margin: 32px 0 18px;
+  font-size: clamp(3rem, 6.5vw, 5.75rem);
+  font-weight: 600;
+  line-height: .98;
+  letter-spacing: -.02em;
+  color: inherit;
+}
+.translations-intro em { display: block; }
+.translations-intro p { margin: 0; font-size: clamp(1.1rem, 1.8vw, 1.6rem); line-height: 1.35; text-wrap: balance; }
+.translations-intro img {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  bottom: 0;
+  width: min(44%, 680px);
+  height: auto;
+  mask-image: linear-gradient(transparent, black 20%), linear-gradient(to left, transparent, black 35%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+.translation-options { display: grid; gap: 20px; grid-auto-rows: 1fr; }
+.translation-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(26px, 3vw, 44px) clamp(28px, 4vw, 54px);
+  border-radius: 16px;
+}
+.translation-card h3 {
+  font-family: var(--font-display);
+  color: inherit;
+  font-size: clamp(2.5rem, 4.4vw, 4rem);
+  line-height: 1;
+  letter-spacing: -.025em;
+}
+.translation-card p { margin: 0 0 24px; font-size: clamp(1.05rem, 1.55vw, 1.35rem); line-height: 1.35; text-wrap: balance; }
+@media (min-width: 1024px) {
+  .translation-card p span { display: block; }
+}
+.translation-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px clamp(18px, 3vw, 44px);
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  font-weight: 650;
+}
+.translation-actions a { display: grid; place-items: center; min-height: 44px; }
+.translation-actions a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
+.translation-actions a[target] {
+  padding: .65em 1em;
+  min-width: 10em;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 8px;
+}
+.translation-actions a[target]:hover { background: #224764; }
+.translation-actions a[download] { text-decoration: underline; text-underline-offset: .24em; }
+.translation-actions a[download]:hover { text-decoration-thickness: 2px; }
+
+@media (max-width: 820px) {
+  .translations-layout { grid-template-columns: 1fr; gap: 0; width: min(92%, 560px); }
+  .translations-intro { padding: 0; }
+  .translations-intro h2 { margin: 22px 0 12px; font-size: clamp(3.4rem, 12vw, 4.4rem); }
+  .translations-intro img {
+    position: relative;
+    width: 100%;
+    margin-left: -4vw;
+    mask-image: linear-gradient(transparent, black 18% 75%, transparent), linear-gradient(to left, transparent, black 25%);
+  }
+  .translation-options { gap: 14px; grid-auto-rows: auto; }
+  .translation-card { padding: 24px clamp(16px, 5vw, 32px); }
+  .translation-card p { margin-bottom: 18px; }
+  .translation-actions { justify-content: space-between; gap: 8px; }
+  .translation-actions a[target] { min-width: min(9em, 48%); padding-inline: .7em; }
+}
+@media (max-width: 335px) {
+  .translation-actions { font-size: .9rem; }
+}
+
 .cta {
   background: var(--navy);
   color: var(--white);
@@ -3176,6 +3294,14 @@ td {
 .fade-in.visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+.quran-translations.fade-in { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .quran-translations.fade-in:not(.visible):not(:focus-within) { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quran-translations.fade-in { transition: none; }
 }
 
 .hidden {

@@ -7,6 +7,40 @@ test.beforeAll(async () => {
   base = `http://127.0.0.1:${server.address().port}`;
 });
 test.afterAll(async () => { await new Promise(resolve => server.close(resolve)); });
+
+test('translations fade in after the library and link to separate reading and download files', async ({ page }) => {
+  const requested = [];
+  page.on('request', request => { if (request.url().endsWith('.pdf')) requested.push(request.url()); });
+  await page.goto(base);
+  const section = page.locator('#quran-library + #quran-translations');
+  await expect(section).toHaveCSS('opacity', '0');
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toHaveCSS('opacity', '1');
+  expect(requested).toEqual([]);
+  for (const [label, language, filename] of [
+    ['Read in English', 'English', 'quran-english.pdf'],
+    ['Read in Urdu', 'Roman Urdu', 'quran-roman-urdu.pdf'],
+  ]) {
+    const read = section.getByRole('link', { name: label });
+    const download = section.getByRole('link', { name: 'Download PDF in ' + language });
+    await expect(read).toHaveAttribute('href', '/assets/translations/' + filename);
+    await expect(read).toHaveAttribute('target', '_blank');
+    await expect(download).toHaveAttribute('href', await read.getAttribute('href'));
+    await expect(download).toHaveAttribute('download', '');
+  }
+});
+
+test('translations open directly on narrow screens without motion when requested', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(base + '/#quran-translations');
+  const section = page.locator('#quran-translations');
+  await expect(section).toBeInViewport();
+  await expect(section).toHaveCSS('transition-property', 'none');
+  await expect(section).toHaveCSS('opacity', '1');
+  expect(await section.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
 for (const width of [360, 390, 1440]) test(`compact Quran panel preserves navigation and search at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 1000 });
   await page.goto(`${base}/#quran-library`);

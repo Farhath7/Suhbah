@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+require('./prepare-translation');
 
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'public');

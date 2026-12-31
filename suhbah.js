@@ -583,6 +583,20 @@
             </div>
           </div>
         </section>
+        <section class="quran-translations fade-in" id="quran-translations" aria-labelledby="translations-title">
+          <div class="translations-layout">
+            <div class="translations-intro">
+              <span class="translations-label">Quran translations</span>
+              <h2 id="translations-title">Go beyond <em>recitation.</em></h2>
+              <p>Discover what Allah is saying to&nbsp;you, in a language you understand.</p>
+              <img src="/assets/translations/mosque.webp" alt="" width="1080" height="720" loading="lazy" decoding="async" />
+            </div>
+            <div class="translation-options">
+              ${translationCard('English', 'Dr. Muhammad Taqi-ud-Din al-Hilali <span>and Dr. Muhammad Muhsin Khan</span>', 'quran-english.pdf', 'Read in English')}
+              ${translationCard('Roman Urdu', 'Maulana Faheemuddin Ahmed Siddiqui', 'quran-roman-urdu.pdf', 'Read in Urdu')}
+            </div>
+          </div>
+        </section>
         <section class="section cta">
           <div class="container fade-in">
             <h2>Your next step starts here.</h2>
@@ -597,6 +611,18 @@
         ${registrationSection(event)}
       </main>
     `;
+  }
+
+  function translationCard(language, translators, filename, action) {
+    const pdf = `/assets/translations/${filename}`;
+    return `<article class="translation-card">
+      <h3>${language}</h3>
+      <p>Translated by ${translators}</p>
+      <div class="translation-actions">
+        <a href="${pdf}" target="_blank" rel="noopener noreferrer">${action}</a>
+        <a href="${pdf}" download aria-label="Download PDF in ${language}">Download PDF</a>
+      </div>
+    </article>`;
   }
 
   function topicImage(event) {
@@ -2271,5 +2297,12 @@
     stopRegistrationScroll();
     if (window.location.pathname !== renderedPath) render();
   });
-  render();
+  render().then(async () => {
+    // The homepage is inserted after the browser tries to resolve the fragment.
+    if (window.location.hash !== '#quran-translations') return;
+    await document.fonts.ready;
+    if (window.location.hash === '#quran-translations') {
+      document.getElementById('quran-translations')?.scrollIntoView({ behavior: 'instant' });
+    }
+  });
 })();

@@ -1,5 +1,6 @@
 node_modules/
 public/
+assets/translations/quran-roman-urdu.pdf
 .local-backups/
 test-results/
 playwright-report/
